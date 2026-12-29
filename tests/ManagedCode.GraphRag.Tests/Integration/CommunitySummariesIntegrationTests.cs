@@ -26,7 +26,7 @@ public sealed class CommunitySummariesIntegrationTests : IDisposable
     }
 
     [Fact]
-    public async Task CommunitySummariesWorkflow_UsesManualPromptOverrides()
+    public async Task CommunitySummariesWorkflow_UsesManualPromptOverridesAsync()
     {
         var outputDir = Path.Combine(_rootDir, "output");
         var inputDir = Path.Combine(_rootDir, "input");
@@ -121,7 +121,7 @@ public sealed class CommunitySummariesIntegrationTests : IDisposable
     }
 
     [Fact]
-    public async Task CommunitySummariesWorkflow_PrefersManualOverAutoPrompts()
+    public async Task CommunitySummariesWorkflow_PrefersManualOverAutoPromptsAsync()
     {
         var outputDir = Path.Combine(_rootDir, "output-auto");
         var inputDir = Path.Combine(_rootDir, "input-auto");

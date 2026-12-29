@@ -8,7 +8,7 @@
 [![Build Status](https://github.com/managedcode/graphrag/actions/workflows/ci.yml/badge.svg)](https://github.com/managedcode/graphrag/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-GraphRAG for .NET is a ground-up port of Microsoft's GraphRAG reference implementation to the modern .NET 10 stack. The port keeps parity with the original Python pipelines while embracing native .NET idioms—dependency injection, logging abstractions, async I/O, and strongly-typed configuration.
+GraphRAG for .NET is a ground-up port of Microsoft's GraphRAG reference implementation to the .NET 10 and .NET 11 runtimes. The port keeps parity with the original Python pipelines while embracing native .NET idioms—dependency injection, logging abstractions, async I/O, and strongly-typed configuration.
 
 > ℹ️ The upstream Python code remains available under [`submodules/graphrag-python`](submodules/graphrag-python) for side-by-side reference. Treat it as read-only unless a task explicitly targets the submodule.
 
@@ -19,7 +19,7 @@ GraphRAG for .NET is a ground-up port of Microsoft's GraphRAG reference implemen
 - **End-to-end indexing workflows.** All standard GraphRAG stages—document loading, chunking, graph extraction, community building, and summarisation—ship as discrete workflows that can be registered with a single `AddGraphRag(...)` call.
 - **Heuristic ingestion & maintenance.** Built-in overlapping chunk windows, semantic deduplication, orphan-node linking, relationship enhancement/validation, and token-budget trimming keep your graph clean without bespoke services.
 - **Fast label propagation communities.** A configurable fast label propagation detector (with connected-component fallback) mirrors the behaviour of the GraphRag.Net demo directly inside the pipeline.
-- **Pluggable graph stores.** Ready-made adapters for Azure Cosmos DB, Neo4j, and Apache AGE/PostgreSQL conform to `IGraphStore` so you can swap back-ends without touching workflows.
+- **Pluggable graph stores.** Ready-made adapters for embedded SQLite, Azure Cosmos DB, JanusGraph, Neo4j, and Apache AGE/PostgreSQL conform to `IGraphStore` so you can swap back-ends without touching workflows.
 - **Prompt orchestration.** Prompt templates cascade through manual, auto-tuned, and default sources using [Microsoft.Extensions.AI](https://learn.microsoft.com/dotnet/ai/overview) keyed clients for chat and embedding models.
 - **Deterministic integration tests.** Testcontainers spin up the real databases, while stub embeddings provide stable heuristics coverage so CI can validate the full pipeline.
 
@@ -34,6 +34,7 @@ graphrag/
 ├── src/
 │   ├── ManagedCode.GraphRag               # Core pipeline orchestration & abstractions
 │   ├── ManagedCode.GraphRag.CosmosDb      # Azure Cosmos DB graph adapter
+│   ├── ManagedCode.GraphRag.Sqlite        # Local file-backed graph
 │   ├── ManagedCode.GraphRag.Neo4j         # Neo4j adapter & Bolt integration
 │   └── ManagedCode.GraphRag.Postgres      # Apache AGE/PostgreSQL graph adapter
 ├── tests/
@@ -50,9 +51,9 @@ graphrag/
 
 | Requirement | Notes |
 |-------------|-------|
-| [.NET SDK 10.0](https://dotnet.microsoft.com/download/dotnet/10.0) | The solution targets `net10.0`. Use the in-repo [`dotnet-install.sh`](dotnet-install.sh) helper on CI. |
-| Docker Desktop / compatible runtime | Required for Testcontainers-backed integration tests (Neo4j & Apache AGE/PostgreSQL). |
-| (Optional) Azure Cosmos DB Emulator | Set `COSMOS_EMULATOR_CONNECTION_STRING` to enable Cosmos-specific tests. |
+| [.NET SDK 11](https://dotnet.microsoft.com/download/dotnet/11.0) | The solution targets `net10.0` and `net11.0`. Install both runtimes to run the test suite. Use the in-repo [`dotnet-install.sh`](dotnet-install.sh) helper on CI. |
+| Docker Desktop / compatible runtime | Required for Testcontainers-backed integration tests (Neo4j, JanusGraph and Apache AGE/PostgreSQL). |
+| (Optional) Azure Cosmos DB Emulator | Set `GRAPH_RAG_ENABLE_COSMOS=true` to enable Cosmos-specific tests. |
 
 ---
 
@@ -65,9 +66,10 @@ graphrag/
    git submodule update --init --recursive
    ```
 
-2. **Install .NET 10 if needed**
+2. **Install both SDKs if needed**
    ```bash
-   ./dotnet-install.sh --version 10.0.100
+   ./dotnet-install.sh --channel 10.0
+   ./dotnet-install.sh --channel 11.0
    export PATH="$HOME/.dotnet:$PATH"
    ```
 
@@ -370,6 +372,23 @@ builder.Services.AddNeo4jGraphStore("neo4j", options =>
     options.DriverFactory = opts => GraphDatabase.Driver(opts.Uri, AuthTokens.None);
 });
 ```
+
+### Embedded SQLite
+
+Install `ManagedCode.GraphRag.Sqlite` and register a file for each graph.
+
+```csharp
+using GraphRag.Graphs;
+using GraphRag.Storage.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
+
+services.AddSqliteGraphStore("local", options => options.FilePath = "data/graph.sqlite");
+```
+
+The host initializes each keyed store. With a plain service provider, call
+`await provider.GetRequiredService<IGraphStore>().InitializeAsync()` before use.
+The first store is also the default. No server, vector index or model is required.
+See [SQLite transactions, retrieval and testing](docs/Sqlite.md).
 
 ### JanusGraph Setup
 

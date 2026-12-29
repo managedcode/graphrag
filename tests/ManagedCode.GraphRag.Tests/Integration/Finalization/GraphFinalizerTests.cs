@@ -6,14 +6,14 @@ namespace ManagedCode.GraphRag.Tests.Integration.Finalization;
 
 public class GraphFinalizerTests
 {
-    private static readonly EntitySeed[] SampleEntities =
+    private static readonly EntitySeed[] _sampleEntities =
     {
         new("Alice", "Person", "Researcher", new[] { "tu-1", "tu-2" }, 3),
         new("Bob", "Person", "Engineer", new[] { "tu-2" }, 2),
         new("Discovery", "Concept", "Important concept", Array.Empty<string>(), 1)
     };
 
-    private static readonly RelationshipSeed[] SampleRelationships =
+    private static readonly RelationshipSeed[] _sampleRelationships =
     {
         new("Alice", "Bob", "Collaborates with", 0.8, new[] { "tu-1" }),
         new("Alice", "Discovery", "Wrote about", 0.6, new[] { "tu-2" })
@@ -22,10 +22,10 @@ public class GraphFinalizerTests
     [Fact]
     public void FinalizeGraph_AssignsZeroLayout_WhenLayoutDisabled()
     {
-        var result = GraphFinalizer.Finalize(SampleEntities, SampleRelationships);
+        var result = GraphFinalizer.Finalize(_sampleEntities, _sampleRelationships);
 
-        Assert.Equal(SampleEntities.Length, result.Entities.Count);
-        Assert.Equal(SampleRelationships.Length, result.Relationships.Count);
+        Assert.Equal(_sampleEntities.Length, result.Entities.Count);
+        Assert.Equal(_sampleRelationships.Length, result.Relationships.Count);
 
         Assert.All(result.Entities, entity =>
         {
@@ -51,7 +51,7 @@ public class GraphFinalizerTests
     public void FinalizeGraph_AssignsCircularLayout_WhenLayoutEnabled()
     {
         var options = new GraphFinalizerOptions(LayoutEnabled: true);
-        var result = GraphFinalizer.Finalize(SampleEntities, SampleRelationships, options);
+        var result = GraphFinalizer.Finalize(_sampleEntities, _sampleRelationships, options);
 
         Assert.Contains(result.Entities, e => Math.Abs(e.X) > double.Epsilon || Math.Abs(e.Y) > double.Epsilon);
     }

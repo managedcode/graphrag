@@ -5,7 +5,7 @@ namespace ManagedCode.GraphRag.Tests.Storage;
 public sealed class PipelineStorageExtensionsTests
 {
     [Fact]
-    public async Task WriteAndLoadTable_RoundTripsRecords()
+    public async Task WriteAndLoadTable_RoundTripsRecordsAsync()
     {
         var storage = new MemoryPipelineStorage();
         var records = new[] { new SampleRecord { Id = 1, Name = "Alice" } };
@@ -21,7 +21,7 @@ public sealed class PipelineStorageExtensionsTests
     }
 
     [Fact]
-    public async Task DeleteTableAsync_RemovesStoredData()
+    public async Task DeleteTableAsync_RemovesStoredDataAsync()
     {
         var storage = new MemoryPipelineStorage();
         await storage.WriteTableAsync("records", new[] { new SampleRecord { Id = 2, Name = "Bob" } });
@@ -32,7 +32,7 @@ public sealed class PipelineStorageExtensionsTests
     }
 
     [Fact]
-    public async Task LoadTableAsync_ThrowsWhenMissing()
+    public async Task LoadTableAsync_ThrowsWhenMissingAsync()
     {
         var storage = new MemoryPipelineStorage();
         var exception = await Assert.ThrowsAsync<FileNotFoundException>(() => storage.LoadTableAsync<SampleRecord>("missing"));

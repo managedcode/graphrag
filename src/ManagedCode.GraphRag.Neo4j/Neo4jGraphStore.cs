@@ -15,6 +15,13 @@ public sealed class Neo4jGraphStore(IDriver driver, ILogger<Neo4jGraphStore> log
     {
     }
 
+    private static Task ExecuteWriteAsync(IAsyncSession session, string cypher, object parameters) =>
+        session.ExecuteWriteAsync(async tx =>
+        {
+            var cursor = await tx.RunAsync(cypher, parameters);
+            await cursor.ConsumeAsync();
+        });
+
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -30,7 +37,7 @@ public sealed class Neo4jGraphStore(IDriver driver, ILogger<Neo4jGraphStore> log
 
         var cypher = $"MERGE (n:{EscapeLabel(label)} {{id: $id}}) SET n += $props";
         await using var session = _driver.AsyncSession();
-        await session.ExecuteWriteAsync(tx => tx.RunAsync(cypher, new { id, props = properties }));
+        await ExecuteWriteAsync(session, cypher, new { id, props = properties });
     }
 
     public async Task UpsertNodesAsync(IReadOnlyCollection<GraphNodeUpsert> nodes, CancellationToken cancellationToken = default)
@@ -56,7 +63,7 @@ MERGE (source)-[r:{EscapeLabel(type)}]->(target)
 SET r += $props";
 
         await using var session = _driver.AsyncSession();
-        await session.ExecuteWriteAsync(tx => tx.RunAsync(cypher, new { sourceId, targetId, props = properties }));
+        await ExecuteWriteAsync(session, cypher, new { sourceId, targetId, props = properties });
     }
 
     public async Task UpsertRelationshipsAsync(IReadOnlyCollection<GraphRelationshipUpsert> relationships, CancellationToken cancellationToken = default)
@@ -95,7 +102,7 @@ SET r += $props";
         cancellationToken.ThrowIfCancellationRequested();
         await using var session = _driver.AsyncSession();
         const string cypher = "MATCH (n) WHERE n.id IN $ids DETACH DELETE n";
-        await session.ExecuteWriteAsync(tx => tx.RunAsync(cypher, new { ids = nodeIds }));
+        await ExecuteWriteAsync(session, cypher, new { ids = nodeIds });
     }
 
     public async Task DeleteRelationshipsAsync(IReadOnlyCollection<GraphRelationshipKey> relationships, CancellationToken cancellationToken = default)
@@ -118,7 +125,7 @@ WHERE type(edge) = rel.Type
 DELETE edge";
 
         await using var session = _driver.AsyncSession();
-        await session.ExecuteWriteAsync(tx => tx.RunAsync(cypher, new { rels = payload }));
+        await ExecuteWriteAsync(session, cypher, new { rels = payload });
     }
 
     public IAsyncEnumerable<GraphRelationship> GetOutgoingRelationshipsAsync(string sourceId, CancellationToken cancellationToken = default)

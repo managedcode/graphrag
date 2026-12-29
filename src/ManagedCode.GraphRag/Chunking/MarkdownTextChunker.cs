@@ -597,7 +597,7 @@ public sealed class MarkdownTextChunker : ITextChunker
 
     private const int MinChunkSize = 5;
 
-    internal static readonly SeparatorTrie ExplicitSeparators = new([
+    internal static SeparatorTrie ExplicitSeparators { get; } = new([
         ".\n\n",
         "!\n\n",
         "!!\n\n",
@@ -614,7 +614,7 @@ public sealed class MarkdownTextChunker : ITextChunker
         "\n---"
     ]);
 
-    internal static readonly SeparatorTrie PotentialSeparators = new([
+    internal static SeparatorTrie PotentialSeparators { get; } = new([
         "\n> ",
         "\n>- ",
         "\n>* ",
@@ -631,7 +631,7 @@ public sealed class MarkdownTextChunker : ITextChunker
         "\n```"
     ]);
 
-    internal static readonly SeparatorTrie WeakSeparators1 = new([
+    internal static SeparatorTrie WeakSeparators1 { get; } = new([
         "![",
         "[",
         "| ",
@@ -640,7 +640,7 @@ public sealed class MarkdownTextChunker : ITextChunker
         "\n: "
     ]);
 
-    internal static readonly SeparatorTrie WeakSeparators2 = new([
+    internal static SeparatorTrie WeakSeparators2 { get; } = new([
         ". ", ".\t", ".\n",
         "? ", "?\t", "?\n",
         "! ", "!\t", "!\n",
@@ -652,7 +652,7 @@ public sealed class MarkdownTextChunker : ITextChunker
         ".", "?", "!", "⁉", "⁈", "⁇", "…"
     ]);
 
-    internal static readonly SeparatorTrie WeakSeparators3 = new([
+    internal static SeparatorTrie WeakSeparators3 { get; } = new([
         "; ", ";\t", ";\n", ";",
         "} ", "}\t", "}\n", "}",
         ") ", ")\t", ")\n",

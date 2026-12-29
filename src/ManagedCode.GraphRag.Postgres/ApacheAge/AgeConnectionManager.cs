@@ -15,8 +15,8 @@ public interface IAgeConnectionManager : IAsyncDisposable, IDisposable
 public sealed class AgeConnectionManager : IAgeConnectionManager
 {
     private const int ConnectionLimitMaxAttempts = 3;
-    private static readonly TimeSpan ConnectionLimitBaseDelay = TimeSpan.FromMilliseconds(200);
-    private static readonly TimeSpan ConnectionLimitMaxDelay = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan _connectionLimitBaseDelay = TimeSpan.FromMilliseconds(200);
+    private static readonly TimeSpan _connectionLimitMaxDelay = TimeSpan.FromSeconds(2);
 
     private readonly NpgsqlDataSource _dataSource;
     private readonly ILogger<AgeConnectionManager> _logger;
@@ -235,8 +235,8 @@ public sealed class AgeConnectionManager : IAgeConnectionManager
     private static TimeSpan GetRetryDelay(int attempt)
     {
         var delayMillis = Math.Min(
-            ConnectionLimitBaseDelay.TotalMilliseconds * Math.Pow(2, attempt - 1),
-            ConnectionLimitMaxDelay.TotalMilliseconds);
+            _connectionLimitBaseDelay.TotalMilliseconds * Math.Pow(2, attempt - 1),
+            _connectionLimitMaxDelay.TotalMilliseconds);
         return TimeSpan.FromMilliseconds(delayMillis);
     }
 }

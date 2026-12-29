@@ -9,7 +9,7 @@ namespace ManagedCode.GraphRag.Tests.Storage.Neo4j;
 public sealed class ServiceCollectionExtensionsTests
 {
     [Fact]
-    public async Task AddNeo4jGraphStore_RegistersKeyedServices()
+    public async Task AddNeo4jGraphStore_RegistersKeyedServicesAsync()
     {
         var services = new ServiceCollection();
         services.AddSingleton<ILogger<Neo4jGraphStore>>(_ => NullLogger<Neo4jGraphStore>.Instance);
@@ -27,7 +27,7 @@ public sealed class ServiceCollectionExtensionsTests
     }
 
     [Fact]
-    public async Task AddNeo4jGraphStore_FirstStoreIsDefault()
+    public async Task AddNeo4jGraphStore_FirstStoreIsDefaultAsync()
     {
         var services = new ServiceCollection();
         services.AddSingleton<ILogger<Neo4jGraphStore>>(_ => NullLogger<Neo4jGraphStore>.Instance);
@@ -49,7 +49,7 @@ public sealed class ServiceCollectionExtensionsTests
     }
 
     [Fact]
-    public async Task AddNeo4jGraphStore_SubsequentStoresDoNotOverrideDefault()
+    public async Task AddNeo4jGraphStore_SubsequentStoresDoNotOverrideDefaultAsync()
     {
         var services = new ServiceCollection();
         services.AddSingleton<ILogger<Neo4jGraphStore>>(_ => NullLogger<Neo4jGraphStore>.Instance);

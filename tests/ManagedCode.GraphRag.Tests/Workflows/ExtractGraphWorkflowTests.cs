@@ -17,7 +17,7 @@ namespace ManagedCode.GraphRag.Tests.Workflows;
 public sealed class ExtractGraphWorkflowTests
 {
     [Fact]
-    public async Task ExtractGraphWorkflow_BuildsEntitiesAndRelationships()
+    public async Task ExtractGraphWorkflow_BuildsEntitiesAndRelationshipsAsync()
     {
         const string payload =
 @"{

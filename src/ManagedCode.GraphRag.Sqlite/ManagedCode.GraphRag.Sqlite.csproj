@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>GraphRag.Storage.Sqlite</RootNamespace>
+    <Description>Embedded SQLite graph storage for ManagedCode.GraphRag.</Description>
+    <PackageTags>managedcode;graphrag;graph;sqlite;rag</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../ManagedCode.GraphRag/ManagedCode.GraphRag.csproj" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+  </ItemGroup>
+</Project>

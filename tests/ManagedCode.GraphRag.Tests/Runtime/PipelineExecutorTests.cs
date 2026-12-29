@@ -12,7 +12,7 @@ namespace ManagedCode.GraphRag.Tests.Runtime;
 public sealed class PipelineExecutorTests
 {
     [Fact]
-    public async Task ExecuteAsync_StopsOnException()
+    public async Task ExecuteAsync_StopsOnExceptionAsync()
     {
         var services = new ServiceCollection().BuildServiceProvider();
         var context = new PipelineRunContext(
@@ -47,7 +47,7 @@ public sealed class PipelineExecutorTests
     }
 
     [Fact]
-    public async Task ExecuteAsync_HonoursStopSignal()
+    public async Task ExecuteAsync_HonoursStopSignalAsync()
     {
         var services = new ServiceCollection().BuildServiceProvider();
         var context = new PipelineRunContext(
@@ -78,7 +78,7 @@ public sealed class PipelineExecutorTests
     }
 
     [Fact]
-    public async Task ExecuteAsync_InvokesCallbacksAndUpdatesStats()
+    public async Task ExecuteAsync_InvokesCallbacksAndUpdatesStatsAsync()
     {
         var services = new ServiceCollection().BuildServiceProvider();
         var callbacks = new RecordingCallbacks();
@@ -127,7 +127,7 @@ public sealed class PipelineExecutorTests
     }
 
     [Fact]
-    public async Task ExecuteAsync_RecordsExceptionInResultsAndStats()
+    public async Task ExecuteAsync_RecordsExceptionInResultsAndStatsAsync()
     {
         var services = new ServiceCollection().BuildServiceProvider();
         var stats = new PipelineRunStats();

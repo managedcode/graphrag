@@ -7,7 +7,7 @@ namespace ManagedCode.GraphRag.Tests.Storage;
 public sealed class FilePipelineStorageTests
 {
     [Fact]
-    public async Task FindAsync_AppliesRegexMetadataAndFilter()
+    public async Task FindAsync_AppliesRegexMetadataAndFilterAsync()
     {
         var root = Path.Combine(Path.GetTempPath(), $"graphrag-tests-{Guid.NewGuid():N}");
         var storage = new FilePipelineStorage(root);
@@ -42,7 +42,7 @@ public sealed class FilePipelineStorageTests
     }
 
     [Fact]
-    public async Task GetAsync_ReadsTextWithEncoding()
+    public async Task GetAsync_ReadsTextWithEncodingAsync()
     {
         var root = Path.Combine(Path.GetTempPath(), $"graphrag-tests-{Guid.NewGuid():N}");
         var storage = new FilePipelineStorage(root);
@@ -67,7 +67,7 @@ public sealed class FilePipelineStorageTests
     }
 
     [Fact]
-    public async Task ClearAsync_RemovesAllFiles()
+    public async Task ClearAsync_RemovesAllFilesAsync()
     {
         var root = Path.Combine(Path.GetTempPath(), $"graphrag-tests-{Guid.NewGuid():N}");
         var storage = new FilePipelineStorage(root);

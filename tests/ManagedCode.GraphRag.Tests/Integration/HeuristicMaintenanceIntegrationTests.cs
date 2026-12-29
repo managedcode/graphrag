@@ -27,7 +27,7 @@ public sealed class HeuristicMaintenanceIntegrationTests : IDisposable
     }
 
     [Fact]
-    public async Task HeuristicMaintenanceWorkflow_AppliesBudgetsAndSemanticDeduplication()
+    public async Task HeuristicMaintenanceWorkflow_AppliesBudgetsAndSemanticDeduplicationAsync()
     {
         var outputDir = PrepareDirectory("output-maintenance");
         var inputDir = PrepareDirectory("input-maintenance");
@@ -136,7 +136,7 @@ public sealed class HeuristicMaintenanceIntegrationTests : IDisposable
     }
 
     [Fact]
-    public async Task ExtractGraphWorkflow_LinksOrphansAndEnforcesRelationshipFloors()
+    public async Task ExtractGraphWorkflow_LinksOrphansAndEnforcesRelationshipFloorsAsync()
     {
         var outputDir = PrepareDirectory("output-graph");
         var inputDir = PrepareDirectory("input-graph");
@@ -232,7 +232,7 @@ public sealed class HeuristicMaintenanceIntegrationTests : IDisposable
     }
 
     [Fact]
-    public async Task CreateCommunitiesWorkflow_UsesFastLabelPropagationAssignments()
+    public async Task CreateCommunitiesWorkflow_UsesFastLabelPropagationAssignmentsAsync()
     {
         var outputDir = PrepareDirectory("output-communities");
         var inputDir = PrepareDirectory("input-communities");

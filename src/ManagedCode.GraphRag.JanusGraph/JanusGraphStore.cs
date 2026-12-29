@@ -12,7 +12,7 @@ namespace GraphRag.Storage.JanusGraph;
 public sealed class JanusGraphStore : IGraphStore, IAsyncDisposable
 {
     private const string PropertyBagKey = "gr_props";
-    private static readonly string[] TransientMarkers =
+    private static readonly string[] _transientMarkers =
     {
         "Local lock contention",
         "Expected value mismatch",
@@ -474,7 +474,7 @@ g.V().has('id', sourceId)
 
     private static bool IsTransient(ResponseException ex)
     {
-        foreach (var marker in TransientMarkers)
+        foreach (var marker in _transientMarkers)
         {
             if (ContainsMarker(ex.Message, marker))
             {

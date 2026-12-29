@@ -11,7 +11,7 @@ public sealed class ServiceCollectionExtensionsTests
     private const string ConnectionString = "AccountEndpoint=https://localhost:8081/;AccountKey=kg==";
 
     [Fact]
-    public async Task AddCosmosGraphStore_RegistersKeyedServices()
+    public async Task AddCosmosGraphStore_RegistersKeyedServicesAsync()
     {
         var services = new ServiceCollection();
         services.AddSingleton<ILogger<CosmosGraphStore>>(_ => NullLogger<CosmosGraphStore>.Instance);
@@ -30,7 +30,7 @@ public sealed class ServiceCollectionExtensionsTests
     }
 
     [Fact]
-    public async Task AddCosmosGraphStore_FirstStoreIsDefault()
+    public async Task AddCosmosGraphStore_FirstStoreIsDefaultAsync()
     {
         var services = new ServiceCollection();
         services.AddSingleton<ILogger<CosmosGraphStore>>(_ => NullLogger<CosmosGraphStore>.Instance);
@@ -51,7 +51,7 @@ public sealed class ServiceCollectionExtensionsTests
     }
 
     [Fact]
-    public async Task AddCosmosGraphStore_SubsequentStoresDoNotOverrideDefault()
+    public async Task AddCosmosGraphStore_SubsequentStoresDoNotOverrideDefaultAsync()
     {
         var services = new ServiceCollection();
         services.AddSingleton<ILogger<CosmosGraphStore>>(_ => NullLogger<CosmosGraphStore>.Instance);

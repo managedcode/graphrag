@@ -9,6 +9,7 @@
     <Project Path="src/ManagedCode.GraphRag.JanusGraph/ManagedCode.GraphRag.JanusGraph.csproj" />
     <Project Path="src/ManagedCode.GraphRag.Neo4j/ManagedCode.GraphRag.Neo4j.csproj" />
     <Project Path="src/ManagedCode.GraphRag.Postgres/ManagedCode.GraphRag.Postgres.csproj" />
+    <Project Path="src/ManagedCode.GraphRag.Sqlite/ManagedCode.GraphRag.Sqlite.csproj" />
     <Project Path="src/ManagedCode.GraphRag/ManagedCode.GraphRag.csproj" />
   </Folder>
   <Folder Name="/tests/">

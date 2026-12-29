@@ -10,7 +10,7 @@ namespace ManagedCode.GraphRag.Tests.Storage.Postgres;
 public sealed class ServiceCollectionExtensionsTests
 {
     [Fact]
-    public async Task AddPostgresGraphStore_RegistersKeyedServices()
+    public async Task AddPostgresGraphStore_RegistersKeyedServicesAsync()
     {
         var services = new ServiceCollection();
         services.AddSingleton<ILoggerFactory>(_ => NullLoggerFactory.Instance);
@@ -28,7 +28,7 @@ public sealed class ServiceCollectionExtensionsTests
     }
 
     [Fact]
-    public async Task AddPostgresGraphStore_FirstStoreIsDefault()
+    public async Task AddPostgresGraphStore_FirstStoreIsDefaultAsync()
     {
         var services = new ServiceCollection();
         services.AddSingleton<ILoggerFactory>(_ => NullLoggerFactory.Instance);
@@ -50,7 +50,7 @@ public sealed class ServiceCollectionExtensionsTests
     }
 
     [Fact]
-    public async Task AddPostgresGraphStore_SubsequentStoresDoNotOverrideDefault()
+    public async Task AddPostgresGraphStore_SubsequentStoresDoNotOverrideDefaultAsync()
     {
         var services = new ServiceCollection();
         services.AddSingleton<ILoggerFactory>(_ => NullLoggerFactory.Instance);
@@ -83,7 +83,7 @@ public sealed class ServiceCollectionExtensionsTests
     }
 
     [Fact]
-    public async Task AddPostgresGraphStores_RegistersFromConfig()
+    public async Task AddPostgresGraphStores_RegistersFromConfigAsync()
     {
         var services = new ServiceCollection();
         services.AddSingleton<ILoggerFactory>(_ => NullLoggerFactory.Instance);

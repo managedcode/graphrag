@@ -9,7 +9,7 @@ namespace ManagedCode.GraphRag.Tests.Storage.Postgres;
 public sealed class AgeClientIntegrationTests(GraphRagApplicationFixture fixture)
 {
     [Fact]
-    public async Task AgeClient_RoundTripsVerticesWithAgtypeReader()
+    public async Task AgeClient_RoundTripsVerticesWithAgtypeReaderAsync()
     {
         var connectionString = fixture.PostgresConnectionString;
         await using var manager = new AgeConnectionManager(connectionString, NullLogger<AgeConnectionManager>.Instance);

@@ -7,14 +7,14 @@ namespace GraphRag.Vectors;
 /// </summary>
 public sealed class VectorSearchResult(string id, double score, IReadOnlyDictionary<string, object?>? metadata = null)
 {
-    private static readonly IReadOnlyDictionary<string, object?> EmptyMetadata =
+    private static readonly IReadOnlyDictionary<string, object?> _emptyMetadata =
         new ReadOnlyDictionary<string, object?>(new Dictionary<string, object?>());
 
     public string Id { get; } = id ?? throw new ArgumentNullException(nameof(id));
 
     public double Score { get; } = score;
 
-    public IReadOnlyDictionary<string, object?> Metadata { get; } = metadata ?? EmptyMetadata;
+    public IReadOnlyDictionary<string, object?> Metadata { get; } = metadata ?? _emptyMetadata;
 
     public override bool Equals(object? obj)
     {

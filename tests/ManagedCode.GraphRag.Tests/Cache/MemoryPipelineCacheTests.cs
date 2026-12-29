@@ -8,7 +8,7 @@ namespace ManagedCode.GraphRag.Tests.Cache;
 public sealed class MemoryPipelineCacheTests
 {
     [Fact]
-    public async Task SetAndGet_ReturnsStoredValue()
+    public async Task SetAndGet_ReturnsStoredValueAsync()
     {
         var memoryCache = new MemoryCache(new MemoryCacheOptions());
         var cache = new MemoryPipelineCache(memoryCache);
@@ -21,7 +21,7 @@ public sealed class MemoryPipelineCacheTests
     }
 
     [Fact]
-    public async Task ClearAsync_RemovesEntries()
+    public async Task ClearAsync_RemovesEntriesAsync()
     {
         var memoryCache = new MemoryCache(new MemoryCacheOptions());
         var cache = new MemoryPipelineCache(memoryCache);
@@ -33,7 +33,7 @@ public sealed class MemoryPipelineCacheTests
     }
 
     [Fact]
-    public async Task ChildCache_IsolatedFromParent()
+    public async Task ChildCache_IsolatedFromParentAsync()
     {
         var memoryCache = new MemoryCache(new MemoryCacheOptions());
         var parent = new MemoryPipelineCache(memoryCache);
@@ -46,7 +46,7 @@ public sealed class MemoryPipelineCacheTests
     }
 
     [Fact]
-    public async Task ClearAsync_RemovesChildEntries()
+    public async Task ClearAsync_RemovesChildEntriesAsync()
     {
         var memoryCache = new MemoryCache(new MemoryCacheOptions());
         var parent = new MemoryPipelineCache(memoryCache);
@@ -62,7 +62,7 @@ public sealed class MemoryPipelineCacheTests
     }
 
     [Fact]
-    public async Task DeleteAsync_RemovesTrackedKeyEvenWithDebugData()
+    public async Task DeleteAsync_RemovesTrackedKeyEvenWithDebugDataAsync()
     {
         var memoryCache = new MemoryCache(new MemoryCacheOptions());
         var cache = new MemoryPipelineCache(memoryCache);
@@ -78,7 +78,7 @@ public sealed class MemoryPipelineCacheTests
     }
 
     [Fact]
-    public async Task CreateChild_AfterParentWrites_StillClearsChildEntries()
+    public async Task CreateChild_AfterParentWrites_StillClearsChildEntriesAsync()
     {
         var memoryCache = new MemoryCache(new MemoryCacheOptions());
         var parent = new MemoryPipelineCache(memoryCache);

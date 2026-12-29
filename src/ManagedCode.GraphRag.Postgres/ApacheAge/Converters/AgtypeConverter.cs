@@ -6,29 +6,35 @@ namespace GraphRag.Storage.Postgres.ApacheAge.Converters;
 
 internal sealed class AgtypeConverter : PgBufferedConverter<Agtype>
 {
-    public override Size GetSize(SizeContext context, Agtype value, ref object? writeState)
+    // AGE agtype_send/agtype_recv use a version byte followed by the UTF-8 text.
+    private const byte WireVersion = 1;
+
+    protected override Size BindValue(in BindContext context, Agtype value, ref object? writeState)
     {
         var byteCount = Encoding.UTF8.GetByteCount(value.GetString());
-        return byteCount;
+        return checked(1 + byteCount);
     }
 
-    public override bool CanConvert(DataFormat format, out BufferRequirements bufferRequirements)
-    {
-        bufferRequirements = BufferRequirements.None;
-        return format is DataFormat.Text;
-    }
+    public override ConverterDescriptor GetDescriptor(in DescriptorContext context) =>
+        new() { BufferRequirements = BufferRequirements.Value };
 
-    protected override Agtype ReadCore(PgReader reader)
+    public override Agtype Read(PgReader reader)
     {
+        if (reader.ReadByte() != WireVersion)
+        {
+            throw new InvalidDataException("Unsupported AGE agtype wire version.");
+        }
+
         var textBytes = reader.ReadBytes(reader.CurrentRemaining);
         var text = Encoding.UTF8.GetString(textBytes);
 
         return new(text);
     }
 
-    protected override void WriteCore(PgWriter writer, Agtype value)
+    public override void Write(PgWriter writer, Agtype value)
     {
         var bytes = Encoding.UTF8.GetBytes(value.GetString());
+        writer.WriteByte(WireVersion);
         writer.WriteBytes(bytes);
     }
 }

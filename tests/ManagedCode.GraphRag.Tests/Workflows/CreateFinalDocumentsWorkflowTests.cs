@@ -15,7 +15,7 @@ namespace ManagedCode.GraphRag.Tests.Workflows;
 public sealed class CreateFinalDocumentsWorkflowTests
 {
     [Fact]
-    public async Task RunWorkflow_AssignsTextUnitIds()
+    public async Task RunWorkflow_AssignsTextUnitIdsAsync()
     {
         var services = new ServiceCollection()
             .AddSingleton<IChatClient>(new TestChatClientFactory().CreateClient())

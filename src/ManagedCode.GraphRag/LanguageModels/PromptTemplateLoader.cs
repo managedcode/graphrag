@@ -155,7 +155,7 @@ internal sealed class PromptTemplateLoader
         return Path.HasExtension(candidate) ? candidate : candidate + ".txt";
     }
 
-    private static readonly char[] InlineSeparators = new[] { '\r', '\n' };
+    private static readonly char[] _inlineSeparators = new[] { '\r', '\n' };
 
     private static string? ExtractInlinePrompt(string candidate)
     {
@@ -164,7 +164,7 @@ internal sealed class PromptTemplateLoader
             return candidate[7..].TrimStart();
         }
 
-        return candidate.IndexOfAny(InlineSeparators) >= 0
+        return candidate.IndexOfAny(_inlineSeparators) >= 0
             ? candidate
             : null;
     }

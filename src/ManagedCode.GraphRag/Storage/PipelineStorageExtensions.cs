@@ -4,7 +4,7 @@ namespace GraphRag.Storage;
 
 public static class PipelineStorageExtensions
 {
-    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web)
+    private static readonly JsonSerializerOptions _serializerOptions = new(JsonSerializerDefaults.Web)
     {
         WriteIndented = true,
         DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
@@ -16,7 +16,7 @@ public static class PipelineStorageExtensions
 
         await using (stream.ConfigureAwait(false))
         {
-            return await JsonSerializer.DeserializeAsync<IReadOnlyList<T>>(stream, SerializerOptions, cancellationToken).ConfigureAwait(false)
+            return await JsonSerializer.DeserializeAsync<IReadOnlyList<T>>(stream, _serializerOptions, cancellationToken).ConfigureAwait(false)
                 ?? Array.Empty<T>();
         }
     }
@@ -24,7 +24,7 @@ public static class PipelineStorageExtensions
     public static async Task WriteTableAsync<T>(this IPipelineStorage storage, string name, IReadOnlyCollection<T> rows, CancellationToken cancellationToken = default)
     {
         var ms = new MemoryStream();
-        await JsonSerializer.SerializeAsync(ms, rows, SerializerOptions, cancellationToken).ConfigureAwait(false);
+        await JsonSerializer.SerializeAsync(ms, rows, _serializerOptions, cancellationToken).ConfigureAwait(false);
         ms.Position = 0;
         await storage.SetAsync(ToFileName(name), ms, cancellationToken: cancellationToken).ConfigureAwait(false);
     }

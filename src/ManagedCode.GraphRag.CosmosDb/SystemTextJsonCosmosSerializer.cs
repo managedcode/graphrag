@@ -5,13 +5,13 @@ namespace GraphRag.Storage.Cosmos;
 
 internal sealed class SystemTextJsonCosmosSerializer(JsonSerializerOptions? options = null) : CosmosSerializer
 {
-    private static readonly JsonSerializerOptions DefaultOptions = new(JsonSerializerDefaults.Web)
+    private static readonly JsonSerializerOptions _defaultOptions = new(JsonSerializerDefaults.Web)
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         WriteIndented = false
     };
 
-    private readonly JsonSerializerOptions _options = options ?? DefaultOptions;
+    private readonly JsonSerializerOptions _options = options ?? _defaultOptions;
 
     public override T FromStream<T>(Stream stream)
     {

@@ -6,7 +6,7 @@ namespace GraphRag.Tokenization;
 
 public static class TokenizerRegistry
 {
-    private static readonly ConcurrentDictionary<string, Tokenizer> Cache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly ConcurrentDictionary<string, Tokenizer> _cache = new(StringComparer.OrdinalIgnoreCase);
 
     public static Tokenizer GetTokenizer() => GetTokenizer(TokenizerDefaults.DefaultEncoding);
 
@@ -15,7 +15,7 @@ public static class TokenizerRegistry
         var key = string.IsNullOrWhiteSpace(encodingOrModel)
             ? TokenizerDefaults.DefaultEncoding
             : encodingOrModel;
-        return Cache.GetOrAdd(key, ResolveTokenizer);
+        return _cache.GetOrAdd(key, ResolveTokenizer);
     }
 
     private static Tokenizer ResolveTokenizer(string key)

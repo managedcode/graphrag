@@ -2,23 +2,24 @@ namespace ManagedCode.GraphRag.Tests.Integration;
 
 internal static class GraphStoreTestProviders
 {
-    private static readonly (string Key, string Label)[] ProviderMap =
+    private static readonly (string Key, string Label)[] _providerMap =
     {
         ("postgres", "Chapter"),
+        ("sqlite", "Item"),
         ("neo4j", "Person"),
         ("cosmos", "Document"),
         ("janus", "Person")
     };
 
     public static IEnumerable<object[]> ProviderKeys =>
-        ProviderMap.Select(tuple => new object[] { tuple.Key });
+        _providerMap.Select(tuple => new object[] { tuple.Key });
 
     public static IEnumerable<object[]> ProviderKeysAndLabels =>
-        ProviderMap.Select(tuple => new object[] { tuple.Key, tuple.Label });
+        _providerMap.Select(tuple => new object[] { tuple.Key, tuple.Label });
 
     public static string GetLabel(string providerKey)
     {
-        foreach (var tuple in ProviderMap)
+        foreach (var tuple in _providerMap)
         {
             if (string.Equals(tuple.Key, providerKey, StringComparison.OrdinalIgnoreCase))
             {

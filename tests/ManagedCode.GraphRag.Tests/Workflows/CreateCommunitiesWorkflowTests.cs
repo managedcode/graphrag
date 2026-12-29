@@ -17,7 +17,7 @@ namespace ManagedCode.GraphRag.Tests.Workflows;
 public sealed class CreateCommunitiesWorkflowTests
 {
     [Fact]
-    public async Task RunWorkflow_GroupsEntitiesAndPersistsCommunities()
+    public async Task RunWorkflow_GroupsEntitiesAndPersistsCommunitiesAsync()
     {
         var outputStorage = new MemoryPipelineStorage();
         await outputStorage.WriteTableAsync(PipelineTableNames.Entities, new[]

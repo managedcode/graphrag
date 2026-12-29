@@ -1,9 +1,11 @@
 using DotNet.Testcontainers.Builders;
+using DotNet.Testcontainers.Images;
 using GraphRag;
 using GraphRag.Storage.Cosmos;
 using GraphRag.Storage.JanusGraph;
 using GraphRag.Storage.Neo4j;
 using GraphRag.Storage.Postgres;
+using GraphRag.Storage.Sqlite;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -19,8 +21,9 @@ public sealed class GraphRagApplicationFixture : IAsyncLifetime
     private const string Neo4jPassword = "test1234";
     private const string PostgresPassword = "postgres";
     private const string PostgresDatabase = "graphragdb";
-    private static readonly TimeSpan ContainerReadinessTimeout = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan _containerReadinessTimeout = TimeSpan.FromMinutes(1);
 
+    private DirectoryInfo? _sqliteFolder;
     private ServiceProvider _serviceProvider = null!;
     private AsyncServiceScope? _scope;
     private Neo4jContainer? _neo4jContainer;
@@ -37,30 +40,38 @@ public sealed class GraphRagApplicationFixture : IAsyncLifetime
         string? postgresConnection = null;
         string? cosmosConnectionString = null;
 
+        var pullPolicy = Environment.GetEnvironmentVariable("GRAPH_RAG_OFFLINE") == "1"
+            ? PullPolicy.Never
+            : PullPolicy.Missing;
+
         _neo4jContainer = new Neo4jBuilder("neo4j:5.23.0-community")
+            .WithImagePullPolicy(pullPolicy)
             .WithEnvironment("NEO4J_ACCEPT_LICENSE_AGREEMENT", "yes")
             .WithEnvironment("NEO4J_PLUGINS", "[\"apoc\"]")
             .WithEnvironment("NEO4J_dbms_default__listen__address", "0.0.0.0")
             .WithEnvironment("NEO4J_dbms_default__advertised__address", "localhost")
             .WithEnvironment("NEO4J_AUTH", $"neo4j/{Neo4jPassword}")
-            .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(7687, options => options.WithTimeout(ContainerReadinessTimeout)))
+            .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(7687, options => options.WithTimeout(_containerReadinessTimeout)))
             .Build();
 
         _postgresContainer = new PostgreSqlBuilder("apache/age:latest")
+            .WithImagePullPolicy(pullPolicy)
             .WithDatabase(PostgresDatabase)
             .WithUsername("postgres")
             .WithPassword(PostgresPassword)
             .WithCleanUp(true)
-            .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(5432, options => options.WithTimeout(ContainerReadinessTimeout)))
+            .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(5432, options => options.WithTimeout(_containerReadinessTimeout)))
             .Build();
 
         _janusContainer = new JanusGraphBuilder("janusgraph/janusgraph:1.0.0")
-            .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(8182, options => options.WithTimeout(ContainerReadinessTimeout)))
+            .WithImagePullPolicy(pullPolicy)
+            .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(8182, options => options.WithTimeout(_containerReadinessTimeout)))
             .Build();
 
         if (IsCosmosSupported())
         {
             _cosmosContainer = new CosmosDbBuilder("mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-preview")
+                .WithImagePullPolicy(pullPolicy)
                 .Build();
         }
 
@@ -128,6 +139,9 @@ public sealed class GraphRagApplicationFixture : IAsyncLifetime
             options.Port = janusPort;
         });
 
+        _sqliteFolder = Directory.CreateTempSubdirectory("graph-parity-");
+        services.AddSqliteGraphStore("sqlite", options => options.FilePath = Path.Combine(_sqliteFolder.FullName, "graph.sqlite"));
+
         _serviceProvider = services.BuildServiceProvider();
         _scope = _serviceProvider.CreateAsyncScope();
     }
@@ -194,6 +208,8 @@ public sealed class GraphRagApplicationFixture : IAsyncLifetime
         {
             await _serviceProvider.DisposeAsync().ConfigureAwait(false);
         }
+
+        _sqliteFolder?.Delete(true);
 
         if (_neo4jContainer is not null)
         {

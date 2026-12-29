@@ -7,7 +7,7 @@ namespace ManagedCode.GraphRag.Tests.Storage;
 public sealed class MemoryPipelineStorageTests
 {
     [Fact]
-    public async Task FindAsync_ReturnsMetadataFromRegexGroups()
+    public async Task FindAsync_ReturnsMetadataFromRegexGroupsAsync()
     {
         var storage = new MemoryPipelineStorage();
         await storage.SetAsync("reports/doc-1.json", new MemoryStream(Encoding.UTF8.GetBytes("{}")));
@@ -30,7 +30,7 @@ public sealed class MemoryPipelineStorageTests
     }
 
     [Fact]
-    public async Task GetAsync_ReturnsStoredContent()
+    public async Task GetAsync_ReturnsStoredContentAsync()
     {
         var storage = new MemoryPipelineStorage();
         await storage.SetAsync("data/file.txt", new MemoryStream(Encoding.UTF8.GetBytes("payload")));
@@ -47,7 +47,7 @@ public sealed class MemoryPipelineStorageTests
     }
 
     [Fact]
-    public async Task DeleteAsync_RemovesEntries()
+    public async Task DeleteAsync_RemovesEntriesAsync()
     {
         var storage = new MemoryPipelineStorage();
         await storage.SetAsync("item.bin", new MemoryStream([1, 2, 3]));
@@ -58,7 +58,7 @@ public sealed class MemoryPipelineStorageTests
     }
 
     [Fact]
-    public async Task ClearAsync_RemovesScopedEntriesOnly()
+    public async Task ClearAsync_RemovesScopedEntriesOnlyAsync()
     {
         var root = new MemoryPipelineStorage();
         await root.SetAsync("root.txt", new MemoryStream(Encoding.UTF8.GetBytes("root")));

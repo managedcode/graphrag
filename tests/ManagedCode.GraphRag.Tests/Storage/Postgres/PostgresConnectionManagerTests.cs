@@ -15,7 +15,7 @@ public sealed class PostgresConnectionManagerTests(GraphRagApplicationFixture fi
     private readonly GraphRagApplicationFixture _fixture = fixture;
 
     [Fact]
-    public async Task AgeConnectionManager_HandlesConcurrentGraphWrites_WithSharedManager()
+    public async Task AgeConnectionManager_HandlesConcurrentGraphWrites_WithSharedManagerAsync()
     {
         var connectionString = _fixture.PostgresConnectionString;
         var graphName = $"concurrency_{Guid.NewGuid():N}";
@@ -33,7 +33,7 @@ public sealed class PostgresConnectionManagerTests(GraphRagApplicationFixture fi
     }
 
     [Fact]
-    public async Task AgeConnectionManager_HandlesConcurrentGraphWrites_WithEphemeralManagers()
+    public async Task AgeConnectionManager_HandlesConcurrentGraphWrites_WithEphemeralManagersAsync()
     {
         var connectionString = _fixture.PostgresConnectionString;
         var graphName = $"concurrency_{Guid.NewGuid():N}";
@@ -49,7 +49,7 @@ public sealed class PostgresConnectionManagerTests(GraphRagApplicationFixture fi
     }
 
     [Fact]
-    public async Task AgeClientFactory_CreatesManyClientsSequentially()
+    public async Task AgeClientFactory_CreatesManyClientsSequentiallyAsync()
     {
         var connectionString = _fixture.PostgresConnectionString;
         var graphName = $"factory_{Guid.NewGuid():N}";
@@ -84,7 +84,7 @@ public sealed class PostgresConnectionManagerTests(GraphRagApplicationFixture fi
     }
 
     [Fact]
-    public async Task AgeClientFactory_HandlesParallelClients()
+    public async Task AgeClientFactory_HandlesParallelClientsAsync()
     {
         var connectionString = _fixture.PostgresConnectionString;
         var graphName = $"factory_{Guid.NewGuid():N}";
@@ -127,7 +127,7 @@ public sealed class PostgresConnectionManagerTests(GraphRagApplicationFixture fi
     }
 
     [Fact]
-    public async Task AgeClientFactory_ReusesConnectionsWithinScope()
+    public async Task AgeClientFactory_ReusesConnectionsWithinScopeAsync()
     {
         var connectionString = _fixture.PostgresConnectionString;
         var graphName = $"scope_{Guid.NewGuid():N}";
@@ -169,7 +169,7 @@ public sealed class PostgresConnectionManagerTests(GraphRagApplicationFixture fi
     }
 
     [Fact]
-    public async Task GraphStoreScopes_HandleMassiveParallelism()
+    public async Task GraphStoreScopes_HandleMassiveParallelismAsync()
     {
         var connectionString = _fixture.PostgresConnectionString;
         var graphName = $"scoped_load_{Guid.NewGuid():N}";
@@ -218,7 +218,7 @@ public sealed class PostgresConnectionManagerTests(GraphRagApplicationFixture fi
     }
 
     [Fact]
-    public async Task AgeConnectionManager_RetriesWhenServerReportsTooManyClients()
+    public async Task AgeConnectionManager_RetriesWhenServerReportsTooManyClientsAsync()
     {
         var connectionString = _fixture.PostgresConnectionString;
         var heldConnections = new List<NpgsqlConnection>();
@@ -255,7 +255,7 @@ public sealed class PostgresConnectionManagerTests(GraphRagApplicationFixture fi
     }
 
     [Fact]
-    public async Task AgeConnectionManager_ThrowsAfterRetryLimitWhenConnectionsUnavailable()
+    public async Task AgeConnectionManager_ThrowsAfterRetryLimitWhenConnectionsUnavailableAsync()
     {
         var connectionString = _fixture.PostgresConnectionString;
         var heldConnections = new List<NpgsqlConnection>();

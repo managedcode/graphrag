@@ -10,7 +10,7 @@ namespace ManagedCode.GraphRag.Tests.Runtime;
 public sealed class IndexingPipelineRunnerTests
 {
     [Fact]
-    public async Task RunAsync_ExecutesPipelineAndReturnsResults()
+    public async Task RunAsync_ExecutesPipelineAndReturnsResultsAsync()
     {
         var services = new ServiceCollection().BuildServiceProvider();
 

@@ -10,7 +10,7 @@ public sealed class JanusGraphStoreTests(GraphRagApplicationFixture fixture)
     private readonly GraphRagApplicationFixture _fixture = fixture;
 
     [Fact]
-    public async Task JanusGraphStore_UpsertsNodesAndRelationships()
+    public async Task JanusGraphStore_UpsertsNodesAndRelationshipsAsync()
     {
         var store = _fixture.Services.GetKeyedService<IGraphStore>("janus");
         if (store is null)
@@ -38,7 +38,7 @@ public sealed class JanusGraphStoreTests(GraphRagApplicationFixture fixture)
     }
 
     [Fact]
-    public async Task JanusGraphStore_ReturnsNodes()
+    public async Task JanusGraphStore_ReturnsNodesAsync()
     {
         var store = _fixture.Services.GetKeyedService<IGraphStore>("janus");
         if (store is null)
@@ -60,7 +60,7 @@ public sealed class JanusGraphStoreTests(GraphRagApplicationFixture fixture)
     }
 
     [Fact]
-    public async Task JanusGraphStore_ReturnsRelationships()
+    public async Task JanusGraphStore_ReturnsRelationshipsAsync()
     {
         var store = _fixture.Services.GetKeyedService<IGraphStore>("janus");
         if (store is null)

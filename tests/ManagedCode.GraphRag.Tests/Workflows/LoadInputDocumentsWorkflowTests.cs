@@ -17,7 +17,7 @@ namespace ManagedCode.GraphRag.Tests.Workflows;
 public sealed class LoadInputDocumentsWorkflowTests
 {
     [Fact]
-    public async Task RunWorkflow_LoadsTextFiles()
+    public async Task RunWorkflow_LoadsTextFilesAsync()
     {
         var services = new ServiceCollection()
             .AddSingleton<IChatClient>(new TestChatClientFactory().CreateClient())
@@ -58,7 +58,7 @@ public sealed class LoadInputDocumentsWorkflowTests
     }
 
     [Fact]
-    public async Task RunWorkflow_LoadsCsvFiles()
+    public async Task RunWorkflow_LoadsCsvFilesAsync()
     {
         var services = new ServiceCollection()
             .AddSingleton<IChatClient>(new TestChatClientFactory().CreateClient())
@@ -101,7 +101,7 @@ public sealed class LoadInputDocumentsWorkflowTests
     }
 
     [Fact]
-    public async Task RunWorkflow_LoadsJsonFiles()
+    public async Task RunWorkflow_LoadsJsonFilesAsync()
     {
         var services = new ServiceCollection()
             .AddSingleton<IChatClient>(new TestChatClientFactory().CreateClient())
@@ -148,7 +148,7 @@ public sealed class LoadInputDocumentsWorkflowTests
     }
 
     [Fact]
-    public async Task RunWorkflow_ParsesJsonLinesFallback()
+    public async Task RunWorkflow_ParsesJsonLinesFallbackAsync()
     {
         var services = new ServiceCollection()
             .AddSingleton<IChatClient>(new TestChatClientFactory().CreateClient())

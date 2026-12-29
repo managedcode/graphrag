@@ -8,7 +8,7 @@ public sealed partial class DriftSearchIntegrationTests
     [InlineData("postgres")]
     [InlineData("neo4j")]
     [InlineData("janus")]
-    public async Task Search_RejectsSourceRevisionChangesInsteadOfMixingEvidence(string provider)
+    public async Task Search_RejectsSourceRevisionChangesInsteadOfMixingEvidenceAsync(string provider)
     {
         var (store, root, detail) = await SeedAsync(provider);
         using var client = CreateModel(root);

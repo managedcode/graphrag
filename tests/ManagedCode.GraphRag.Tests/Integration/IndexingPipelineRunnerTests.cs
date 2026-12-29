@@ -13,7 +13,7 @@ namespace ManagedCode.GraphRag.Tests.Integration;
 public sealed class IndexingPipelineRunnerTests
 {
     [Fact]
-    public async Task RunAsync_ProcessesTextDocuments()
+    public async Task RunAsync_ProcessesTextDocumentsAsync()
     {
         using var temp = new TempDirectory();
         var inputDir = Path.Combine(temp.Root, "input");

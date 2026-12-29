@@ -38,7 +38,7 @@ public sealed class PostgresExplainService([FromKeyedServices] PostgresGraphStor
         await writer.WriteAsync(formattedPlan.AsMemory(), cancellationToken).ConfigureAwait(false);
         if (!formattedPlan.EndsWith(Environment.NewLine, StringComparison.Ordinal))
         {
-            await writer.WriteLineAsync().ConfigureAwait(false);
+            await writer.WriteLineAsync(ReadOnlyMemory<char>.Empty, cancellationToken).ConfigureAwait(false);
         }
     }
 

@@ -19,7 +19,7 @@ internal static class ExtractGraphWorkflow
 {
     public const string Name = "extract_graph";
 
-    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions _serializerOptions = new(JsonSerializerDefaults.Web);
 
     private const string EntityCountKey = "extract_graph:entity_count";
     private const string RelationshipCountKey = "extract_graph:relationship_count";
@@ -141,7 +141,7 @@ internal static class ExtractGraphWorkflow
     {
         try
         {
-            var response = JsonSerializer.Deserialize<ExtractionResponse>(payload, SerializerOptions);
+            var response = JsonSerializer.Deserialize<ExtractionResponse>(payload, _serializerOptions);
             if (response is null)
             {
                 return null;

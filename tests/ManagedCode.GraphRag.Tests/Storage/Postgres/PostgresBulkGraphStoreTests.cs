@@ -14,7 +14,7 @@ public sealed class PostgresBulkGraphStoreTests(GraphRagApplicationFixture fixtu
     private readonly GraphRagApplicationFixture _fixture = fixture;
 
     [Fact]
-    public async Task BulkUpserts_InsertNodesAndRelationships()
+    public async Task BulkUpserts_InsertNodesAndRelationshipsAsync()
     {
         var connectionString = _fixture.PostgresConnectionString;
         var graphName = $"bulk_{Guid.NewGuid():N}";
@@ -69,7 +69,7 @@ public sealed class PostgresBulkGraphStoreTests(GraphRagApplicationFixture fixtu
     }
 
     [Fact]
-    public async Task BulkUpserts_WorkWithinScopedConnection()
+    public async Task BulkUpserts_WorkWithinScopedConnectionAsync()
     {
         var connectionString = ConfigurePool(_fixture.PostgresConnectionString, maxConnections: 4);
         var graphName = $"bulk_scope_{Guid.NewGuid():N}";

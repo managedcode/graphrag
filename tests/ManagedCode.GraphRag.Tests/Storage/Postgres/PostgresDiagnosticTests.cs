@@ -11,7 +11,7 @@ namespace ManagedCode.GraphRag.Tests.Storage.Postgres;
 public sealed class PostgresDiagnosticTests(GraphRagApplicationFixture fixture)
 {
     [Fact]
-    public async Task PostgresExplainService_ReturnsPlanOutput()
+    public async Task PostgresExplainService_ReturnsPlanOutputAsync()
     {
         var store = fixture.Services.GetKeyedService<PostgresGraphStore>("postgres");
         if (store is null)
@@ -36,7 +36,7 @@ public sealed class PostgresDiagnosticTests(GraphRagApplicationFixture fixture)
     }
 
     [Fact]
-    public async Task PostgresIngestionBenchmark_UpsertsNodesAndRelationships()
+    public async Task PostgresIngestionBenchmark_UpsertsNodesAndRelationshipsAsync()
     {
         var store = fixture.Services.GetKeyedService<PostgresGraphStore>("postgres");
         if (store is null)

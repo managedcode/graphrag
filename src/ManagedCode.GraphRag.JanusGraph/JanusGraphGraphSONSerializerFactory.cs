@@ -4,11 +4,11 @@ namespace GraphRag.Storage.JanusGraph;
 
 internal static class JanusGraphGraphSONSerializerFactory
 {
-    private static readonly IReadOnlyDictionary<string, IGraphSONDeserializer> CustomDeserializers = new Dictionary<string, IGraphSONDeserializer>(StringComparer.Ordinal)
+    private static readonly IReadOnlyDictionary<string, IGraphSONDeserializer> _customDeserializers = new Dictionary<string, IGraphSONDeserializer>(StringComparer.Ordinal)
     {
         ["janusgraph:RelationIdentifier"] = new JanusGraphRelationIdentifierDeserializer()
     };
 
     public static GraphSON3MessageSerializer Create() =>
-        new(new GraphSON3Reader(CustomDeserializers), new GraphSON3Writer());
+        new(new GraphSON3Reader(_customDeserializers), new GraphSON3Writer());
 }

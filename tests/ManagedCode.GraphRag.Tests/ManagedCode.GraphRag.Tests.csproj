@@ -29,6 +29,7 @@
     <ProjectReference Include="..\..\src\ManagedCode.GraphRag.CosmosDb\ManagedCode.GraphRag.CosmosDb.csproj" />
     <ProjectReference Include="..\..\src\ManagedCode.GraphRag.Neo4j\ManagedCode.GraphRag.Neo4j.csproj" />
     <ProjectReference Include="..\..\src\ManagedCode.GraphRag.JanusGraph\ManagedCode.GraphRag.JanusGraph.csproj" />
+    <ProjectReference Include="..\..\src\ManagedCode.GraphRag.Sqlite\ManagedCode.GraphRag.Sqlite.csproj" />
     <ProjectReference Include="..\..\src\ManagedCode.GraphRag.Postgres\ManagedCode.GraphRag.Postgres.csproj" />
   </ItemGroup>
 

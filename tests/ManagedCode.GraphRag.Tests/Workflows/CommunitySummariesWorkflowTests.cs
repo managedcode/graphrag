@@ -18,7 +18,7 @@ namespace ManagedCode.GraphRag.Tests.Workflows;
 public sealed class CommunitySummariesWorkflowTests
 {
     [Fact]
-    public async Task CommunitySummariesWorkflow_GeneratesReports()
+    public async Task CommunitySummariesWorkflow_GeneratesReportsAsync()
     {
         const string summaryPayload = "Research figures collaborate on AI safety initiatives.";
 

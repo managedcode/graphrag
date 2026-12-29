@@ -101,9 +101,11 @@ internal static class LoadInputDocumentsWorkflow
                 }
 
                 var headers = parser.ReadFields() ?? Array.Empty<string>();
-                var headerIndex = headers
-                    .Select((header, idx) => new { header, idx })
-                    .ToDictionary(pair => pair.header.Trim(), pair => pair.idx, StringComparer.OrdinalIgnoreCase);
+                // Preserve case-insensitive duplicate header validation before processing any rows.
+                if (headers.Select(header => header.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != headers.Length)
+                {
+                    throw new InvalidDataException("Duplicate CSV header.");
+                }
 
                 while (!parser.EndOfData)
                 {
@@ -113,7 +115,7 @@ internal static class LoadInputDocumentsWorkflow
                         continue;
                     }
 
-                    var record = BuildDocumentFromRow(row, headers, headerIndex, match, inputConfig);
+                    var record = BuildDocumentFromRow(row, headers, match, inputConfig);
                     documents.Add(record);
                 }
             }
@@ -130,7 +132,6 @@ internal static class LoadInputDocumentsWorkflow
     private static DocumentRecord BuildDocumentFromRow(
         string[] row,
         string[] headers,
-        IReadOnlyDictionary<string, int> headerIndex,
         PipelineStorageItem item,
         InputConfig config)
     {

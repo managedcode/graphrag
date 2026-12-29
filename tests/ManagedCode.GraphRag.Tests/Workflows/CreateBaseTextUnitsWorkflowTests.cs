@@ -15,7 +15,7 @@ namespace ManagedCode.GraphRag.Tests.Workflows;
 public sealed class CreateBaseTextUnitsWorkflowTests
 {
     [Fact]
-    public async Task RunWorkflow_PrependsMetadata_WhenConfigured()
+    public async Task RunWorkflow_PrependsMetadata_WhenConfiguredAsync()
     {
         var services = new ServiceCollection()
             .AddSingleton<IChatClient>(new TestChatClientFactory().CreateClient())
@@ -70,7 +70,7 @@ public sealed class CreateBaseTextUnitsWorkflowTests
     }
 
     [Fact]
-    public async Task RunWorkflow_ThrowsWhenMetadataExceedsChunkBudget()
+    public async Task RunWorkflow_ThrowsWhenMetadataExceedsChunkBudgetAsync()
     {
         var services = new ServiceCollection()
             .AddSingleton<IChatClient>(new TestChatClientFactory().CreateClient())
@@ -121,7 +121,7 @@ public sealed class CreateBaseTextUnitsWorkflowTests
     }
 
     [Fact]
-    public async Task RunWorkflow_GeneratesStableTextUnitIds()
+    public async Task RunWorkflow_GeneratesStableTextUnitIdsAsync()
     {
         var services = new ServiceCollection()
             .AddSingleton<IChatClient>(new TestChatClientFactory().CreateClient())

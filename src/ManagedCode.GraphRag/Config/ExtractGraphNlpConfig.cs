@@ -13,7 +13,7 @@ public sealed class ExtractGraphNlpConfig
 
 public sealed class TextAnalyzerConfig
 {
-    private static readonly string[] DefaultStopWords =
+    private static readonly string[] _defaultStopWords =
     {
         "stuff",
         "thing",
@@ -41,7 +41,7 @@ public sealed class TextAnalyzerConfig
 
     public bool IncludeNamedEntities { get; set; } = true;
 
-    public List<string> ExcludeNouns { get; set; } = new(DefaultStopWords);
+    public List<string> ExcludeNouns { get; set; } = new(_defaultStopWords);
 
     public List<string> ExcludeEntityTags { get; set; } = new() { "DATE" };
 

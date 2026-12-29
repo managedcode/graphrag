@@ -14,9 +14,9 @@ internal sealed class AgtypeResolverFactory : PgTypeInfoResolverFactory
     {
         protected static DataTypeName AgtypeDataTypeName => new("ag_catalog.agtype");
 
-        private static readonly Lazy<TypeInfoMappingCollection> ResolverMappings = new(static () => AddMappings(new()));
+        private static readonly Lazy<TypeInfoMappingCollection> _resolverMappings = new(static () => AddMappings(new()));
 
-        protected static TypeInfoMappingCollection BaseMappings => ResolverMappings.Value;
+        protected static TypeInfoMappingCollection BaseMappings => _resolverMappings.Value;
 
         protected static TypeInfoMappingCollection Mappings => BaseMappings;
 
@@ -34,9 +34,9 @@ internal sealed class AgtypeResolverFactory : PgTypeInfoResolverFactory
 
     private sealed class ArrayResolver : Resolver, IPgTypeInfoResolver
     {
-        private static readonly Lazy<TypeInfoMappingCollection> ArrayMappings = new(static () => AddMappings(new(BaseMappings)));
+        private static readonly Lazy<TypeInfoMappingCollection> _arrayMappings = new(static () => AddMappings(new(BaseMappings)));
 
-        private static new TypeInfoMappingCollection Mappings => ArrayMappings.Value;
+        private static new TypeInfoMappingCollection Mappings => _arrayMappings.Value;
 
         public new PgTypeInfo? GetTypeInfo(Type? type, DataTypeName? dataTypeName, PgSerializerOptions options)
             => Mappings.Find(type, dataTypeName, options);

@@ -11,7 +11,7 @@ public sealed class GraphStoreProviderParityTests(GraphRagApplicationFixture fix
 
     [Theory]
     [MemberData(nameof(Providers))]
-    public async Task GraphStores_ExecuteFullCrudFlows(string providerKey, string label)
+    public async Task GraphStores_ExecuteFullCrudFlowsAsync(string providerKey, string label)
     {
         var store = fixture.Services.GetKeyedService<IGraphStore>(providerKey);
         if (store is null)
@@ -85,7 +85,7 @@ public sealed class GraphStoreProviderParityTests(GraphRagApplicationFixture fix
 
     [Theory]
     [MemberData(nameof(Providers))]
-    public async Task GraphStores_HandleNodeInjectionPayloads(string providerKey, string label)
+    public async Task GraphStores_HandleNodeInjectionPayloadsAsync(string providerKey, string label)
     {
         var store = fixture.Services.GetKeyedService<IGraphStore>(providerKey);
         if (store is null)
@@ -111,7 +111,7 @@ public sealed class GraphStoreProviderParityTests(GraphRagApplicationFixture fix
 
     [Theory]
     [MemberData(nameof(Providers))]
-    public async Task GraphStores_HandleRelationshipInjectionPayloads(string providerKey, string label)
+    public async Task GraphStores_HandleRelationshipInjectionPayloadsAsync(string providerKey, string label)
     {
         var store = fixture.Services.GetKeyedService<IGraphStore>(providerKey);
         if (store is null)

@@ -28,7 +28,7 @@ public class PostgresGraphStore : IGraphStore, IAsyncDisposable
     private readonly IReadOnlyDictionary<string, string[]> _edgePropertyIndexConfig;
     private readonly IAgeClientFactory _ageClientFactory;
     private readonly IAgeConnectionManager? _ownedConnectionManager;
-    private static readonly IReadOnlyDictionary<string, object?> EmptyProperties =
+    private static readonly IReadOnlyDictionary<string, object?> _emptyProperties =
         new ReadOnlyDictionary<string, object?>(new Dictionary<string, object?>());
 
     public PostgresGraphStore(string connectionString, string graphName, ILogger<PostgresGraphStore> logger, ILoggerFactory? loggerFactory = null)
@@ -555,7 +555,7 @@ public class PostgresGraphStore : IGraphStore, IAsyncDisposable
     {
         if (properties.Count == 0)
         {
-            return (EmptyProperties, Array.Empty<string>());
+            return (_emptyProperties, Array.Empty<string>());
         }
 
         var writes = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
@@ -572,7 +572,7 @@ public class PostgresGraphStore : IGraphStore, IAsyncDisposable
             writes[key] = value;
         }
 
-        var writeResult = writes.Count == 0 ? EmptyProperties : writes;
+        var writeResult = writes.Count == 0 ? _emptyProperties : writes;
         IReadOnlyCollection<string> removeResult = removes.Count == 0 ? Array.Empty<string>() : removes;
         return (writeResult, removeResult);
     }
@@ -1111,7 +1111,7 @@ LIMIT 1;";
     }
 
     private static IReadOnlyDictionary<string, object?> NormalizeProperties(IReadOnlyDictionary<string, object?>? properties) =>
-        properties ?? EmptyProperties;
+        properties ?? _emptyProperties;
 
     private static IEnumerable<GraphRelationshipUpsert> ExpandRelationships(IEnumerable<GraphRelationshipUpsert> relationships)
     {

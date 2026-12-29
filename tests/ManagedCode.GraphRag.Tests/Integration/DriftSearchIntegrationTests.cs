@@ -15,9 +15,15 @@ public sealed partial class DriftSearchIntegrationTests(GraphRagApplicationFixtu
     [InlineData("postgres")]
     [InlineData("neo4j")]
     [InlineData("janus")]
-    public async Task Search_FollowsStoredRelationshipsAndSynthesizesCitedEvidence(string provider)
+    public async Task Search_FollowsStoredRelationshipsAndSynthesizesCitedEvidenceAsync(string provider)
     {
-        var (store, root, detail) = await SeedAsync(provider);
+        await VerifyCitedEvidenceAsync(fixture.Services.GetRequiredKeyedService<IGraphStore>(provider),
+            GraphStoreTestProviders.GetLabel(provider));
+    }
+
+    internal static async Task VerifyCitedEvidenceAsync(IGraphStore store, string label)
+    {
+        var (_, root, detail) = await SeedAsync(store, label);
         using var client = CreateModel(root);
         var engine = new DriftSearchEngine(client,
             (request, token) => RetrieveAsync(store, root, request, token), Configuration());
@@ -44,7 +50,7 @@ public sealed partial class DriftSearchIntegrationTests(GraphRagApplicationFixtu
     [InlineData("postgres")]
     [InlineData("neo4j")]
     [InlineData("janus")]
-    public async Task Search_StopsAtWorkBudgetAndReportsIncompleteCoverage(string provider)
+    public async Task Search_StopsAtWorkBudgetAndReportsIncompleteCoverageAsync(string provider)
     {
         var (store, root, _) = await SeedAsync(provider);
         var turn = 0;
@@ -67,7 +73,7 @@ public sealed partial class DriftSearchIntegrationTests(GraphRagApplicationFixtu
     [InlineData("postgres")]
     [InlineData("neo4j")]
     [InlineData("janus")]
-    public async Task Search_RejectsInventedCitationsWithoutChangingGraph(string provider)
+    public async Task Search_RejectsInventedCitationsWithoutChangingGraphAsync(string provider)
     {
         var (store, root, detail) = await SeedAsync(provider);
         using var client = new TestChatClientFactory(_ => new ChatResponse(new ChatMessage(ChatRole.Assistant,
@@ -92,7 +98,7 @@ public sealed partial class DriftSearchIntegrationTests(GraphRagApplicationFixtu
     [InlineData("postgres")]
     [InlineData("neo4j")]
     [InlineData("janus")]
-    public async Task Search_CancellationLeavesStoredGraphAvailable(string provider)
+    public async Task Search_CancellationLeavesStoredGraphAvailableAsync(string provider)
     {
         var (store, root, detail) = await SeedAsync(provider);
         using var client = CreateModel(root);
@@ -105,13 +111,14 @@ public sealed partial class DriftSearchIntegrationTests(GraphRagApplicationFixtu
         Assert.Contains(detail, recovered.CitationIds);
     }
 
-    private async Task<(IGraphStore Store, string Root, string Detail)> SeedAsync(string provider)
+    private Task<(IGraphStore Store, string Root, string Detail)> SeedAsync(string provider) =>
+        SeedAsync(fixture.Services.GetRequiredKeyedService<IGraphStore>(provider), GraphStoreTestProviders.GetLabel(provider));
+
+    private static async Task<(IGraphStore Store, string Root, string Detail)> SeedAsync(IGraphStore store, string label)
     {
-        var store = fixture.Services.GetRequiredKeyedService<IGraphStore>(provider);
         await store.InitializeAsync();
         var root = Guid.CreateVersion7().ToString("N");
         var detail = Guid.CreateVersion7().ToString("N");
-        var label = GraphStoreTestProviders.GetLabel(provider);
         await store.UpsertNodeAsync(root, label, new Dictionary<string, object?> { ["content"] = "root evidence" });
         await store.UpsertNodeAsync(detail, label, new Dictionary<string, object?> { ["content"] = "detail evidence" });
         await store.UpsertRelationshipAsync(root, detail, "related", new Dictionary<string, object?>());

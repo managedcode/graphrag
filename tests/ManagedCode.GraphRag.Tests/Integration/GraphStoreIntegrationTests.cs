@@ -11,7 +11,7 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
 
     [Theory]
     [MemberData(nameof(GraphProviders))]
-    public async Task GraphStores_UpdateExistingNodes(string providerKey)
+    public async Task GraphStores_UpdateExistingNodesAsync(string providerKey)
     {
         var store = GetStore(providerKey);
         if (store is null)
@@ -34,7 +34,7 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
 
     [Theory]
     [MemberData(nameof(GraphProviders))]
-    public async Task GraphStores_RemovePropertiesWhenValueIsNull(string providerKey)
+    public async Task GraphStores_RemovePropertiesWhenValueIsNullAsync(string providerKey)
     {
         var store = GetStore(providerKey);
         if (store is null)
@@ -57,7 +57,7 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
 
     [Theory]
     [MemberData(nameof(GraphProviders))]
-    public async Task GraphStores_HandleBidirectionalRelationships(string providerKey)
+    public async Task GraphStores_HandleBidirectionalRelationshipsAsync(string providerKey)
     {
         var store = GetStore(providerKey);
         if (store is null)
@@ -89,7 +89,7 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
 
     [Theory]
     [MemberData(nameof(GraphProviders))]
-    public async Task GraphStores_CanCreateAndRetrieveNodes(string providerKey)
+    public async Task GraphStores_CanCreateAndRetrieveNodesAsync(string providerKey)
     {
         var store = GetStore(providerKey);
         if (store is null)
@@ -115,7 +115,7 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
 
     [Theory]
     [MemberData(nameof(GraphProviders))]
-    public async Task GraphStores_CanCreateAndRetrieveRelationships(string providerKey)
+    public async Task GraphStores_CanCreateAndRetrieveRelationshipsAsync(string providerKey)
     {
         var store = GetStore(providerKey);
         if (store is null)
@@ -147,7 +147,7 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
 
     [Theory]
     [MemberData(nameof(GraphProviders))]
-    public async Task GraphStores_CanUpsertInBatch(string providerKey)
+    public async Task GraphStores_CanUpsertInBatchAsync(string providerKey)
     {
         var store = GetStore(providerKey);
         if (store is null)
@@ -182,7 +182,7 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
 
     [Theory]
     [MemberData(nameof(GraphProviders))]
-    public async Task GraphStores_CanDeleteRelationshipsByRewriting(string providerKey)
+    public async Task GraphStores_CanDeleteRelationshipsByRewritingAsync(string providerKey)
     {
         var store = GetStore(providerKey);
         if (store is null)
@@ -210,7 +210,7 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
 
     [Theory]
     [MemberData(nameof(GraphProviders))]
-    public async Task GraphStores_HandlePagination(string providerKey)
+    public async Task GraphStores_HandlePaginationAsync(string providerKey)
     {
         var graphStore = GetStore(providerKey);
         if (graphStore is null)
@@ -248,7 +248,7 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
 
     [Theory]
     [MemberData(nameof(GraphProviders))]
-    public async Task PostgresGraphStore_PersistsStringPropertiesWithAgtypeParameters(string providerKey)
+    public async Task PostgresGraphStore_PersistsStringPropertiesWithAgtypeParametersAsync(string providerKey)
     {
         if (!string.Equals(providerKey, "postgres", StringComparison.OrdinalIgnoreCase))
         {
@@ -277,7 +277,7 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
 
     [Fact]
     [Trait("Category", "Cosmos")]
-    public async Task CosmosGraphStore_RoundTrips_WhenEmulatorAvailable()
+    public async Task CosmosGraphStore_RoundTrips_WhenEmulatorAvailableAsync()
     {
         var cosmosStore = fixture.Services.GetKeyedService<IGraphStore>("cosmos");
         if (cosmosStore is null)

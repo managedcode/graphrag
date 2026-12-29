@@ -17,7 +17,7 @@ public sealed class PostgresAgtypeParameterTests(GraphRagApplicationFixture fixt
     private readonly GraphRagApplicationFixture _fixture = fixture;
 
     [Fact]
-    public async Task CypherParameters_WithStringValues_AreWrittenAsAgtype()
+    public async Task CypherParameters_WithStringValues_AreWrittenAsAgtypeAsync()
     {
         var connectionString = _fixture.PostgresConnectionString;
         await using var manager = new AgeConnectionManager(connectionString, NullLogger<AgeConnectionManager>.Instance);
@@ -79,7 +79,7 @@ public sealed class PostgresAgtypeParameterTests(GraphRagApplicationFixture fixt
     }
 
     [Fact]
-    public async Task GraphStore_UpsertNodes_WithStringProperties_UsesAgtypeParameters()
+    public async Task GraphStore_UpsertNodes_WithStringProperties_UsesAgtypeParametersAsync()
     {
         var store = _fixture.Services.GetKeyedService<IGraphStore>("postgres");
         Assert.NotNull(store);
@@ -111,7 +111,7 @@ public sealed class PostgresAgtypeParameterTests(GraphRagApplicationFixture fixt
     }
 
     [Fact]
-    public async Task GraphStore_RejectsInjectionAttempts_InPropertyValues()
+    public async Task GraphStore_RejectsInjectionAttempts_InPropertyValuesAsync()
     {
         var store = _fixture.Services.GetKeyedService<IGraphStore>("postgres");
         Assert.NotNull(store);
@@ -140,7 +140,7 @@ public sealed class PostgresAgtypeParameterTests(GraphRagApplicationFixture fixt
     }
 
     [Fact]
-    public async Task GraphStore_RejectsInjectionAttempts_InIds()
+    public async Task GraphStore_RejectsInjectionAttempts_InIdsAsync()
     {
         var store = _fixture.Services.GetKeyedService<IGraphStore>("postgres");
         Assert.NotNull(store);
@@ -159,7 +159,7 @@ public sealed class PostgresAgtypeParameterTests(GraphRagApplicationFixture fixt
     }
 
     [Fact]
-    public async Task DeleteNodes_DoesNotCascade_WhenIdsContainInjectionLikeContent()
+    public async Task DeleteNodes_DoesNotCascade_WhenIdsContainInjectionLikeContentAsync()
     {
         var store = _fixture.Services.GetKeyedService<IGraphStore>("postgres");
         Assert.NotNull(store);
@@ -180,7 +180,7 @@ public sealed class PostgresAgtypeParameterTests(GraphRagApplicationFixture fixt
     }
 
     [Fact]
-    public async Task UpsertNode_ThrowsOnInvalidLabelCharacters()
+    public async Task UpsertNode_ThrowsOnInvalidLabelCharactersAsync()
     {
         var store = _fixture.Services.GetKeyedService<IGraphStore>("postgres");
         Assert.NotNull(store);
@@ -202,7 +202,7 @@ public sealed class PostgresAgtypeParameterTests(GraphRagApplicationFixture fixt
 
     [Theory]
     [MemberData(nameof(InjectionStringPayloads))]
-    public async Task GraphStore_RejectsInjectionAttempts_InProperties_WithVariousPayloads(string payload)
+    public async Task GraphStore_RejectsInjectionAttempts_InProperties_WithVariousPayloadsAsync(string payload)
     {
         var store = _fixture.Services.GetKeyedService<IGraphStore>("postgres");
         Assert.NotNull(store);
@@ -222,7 +222,7 @@ public sealed class PostgresAgtypeParameterTests(GraphRagApplicationFixture fixt
     }
 
     [Fact]
-    public async Task GraphStore_RejectsInjectionAttempts_InRelationshipTypes()
+    public async Task GraphStore_RejectsInjectionAttempts_InRelationshipTypesAsync()
     {
         var store = _fixture.Services.GetKeyedService<IGraphStore>("postgres");
         Assert.NotNull(store);
