@@ -13,11 +13,7 @@ public sealed class GraphStoreProviderParityTests(GraphRagApplicationFixture fix
     [MemberData(nameof(Providers))]
     public async Task GraphStores_ExecuteFullCrudFlowsAsync(string providerKey, string label)
     {
-        var store = fixture.Services.GetKeyedService<IGraphStore>(providerKey);
-        if (store is null)
-        {
-            return;
-        }
+        var store = fixture.Services.GetRequiredKeyedService<IGraphStore>(providerKey);
 
         await store.InitializeAsync();
         var prefix = $"{providerKey}-flow-{Guid.NewGuid():N}";
@@ -87,11 +83,7 @@ public sealed class GraphStoreProviderParityTests(GraphRagApplicationFixture fix
     [MemberData(nameof(Providers))]
     public async Task GraphStores_HandleNodeInjectionPayloadsAsync(string providerKey, string label)
     {
-        var store = fixture.Services.GetKeyedService<IGraphStore>(providerKey);
-        if (store is null)
-        {
-            return;
-        }
+        var store = fixture.Services.GetRequiredKeyedService<IGraphStore>(providerKey);
 
         await store.InitializeAsync();
         var sentinelId = $"{providerKey}-sentinel-{Guid.NewGuid():N}";
@@ -113,11 +105,7 @@ public sealed class GraphStoreProviderParityTests(GraphRagApplicationFixture fix
     [MemberData(nameof(Providers))]
     public async Task GraphStores_HandleRelationshipInjectionPayloadsAsync(string providerKey, string label)
     {
-        var store = fixture.Services.GetKeyedService<IGraphStore>(providerKey);
-        if (store is null)
-        {
-            return;
-        }
+        var store = fixture.Services.GetRequiredKeyedService<IGraphStore>(providerKey);
 
         await store.InitializeAsync();
         var sourceId = $"{providerKey}-inj-src-{Guid.NewGuid():N}";

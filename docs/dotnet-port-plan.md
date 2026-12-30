@@ -28,7 +28,7 @@ This working note documents the mapping between the Python implementation that l
 ## Testing Strategy
 
 - Translate Python unit/integration suites under `submodules/graphrag-python/tests`.
-- Use xUnit with Aspire-powered fixtures (Neo4j, Postgres, Cosmos emulator) to run end-to-end indexing + query scenarios.
+- Use xUnit with SQLite files and Testcontainers fixtures (Neo4j, PostgreSQL/AGE, JanusGraph, optional Cosmos emulator) to run end-to-end indexing + query scenarios.
 - For LLM-dependent steps, rely on configurable providers with live credentials; tests skip only when mandatory environment variables are absent.
 - Golden datasets from `tests/fixtures` are copied into `.NET` test resources to validate data transformations.
 

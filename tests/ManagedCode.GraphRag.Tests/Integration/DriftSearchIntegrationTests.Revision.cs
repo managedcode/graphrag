@@ -8,6 +8,7 @@ public sealed partial class DriftSearchIntegrationTests
     [InlineData("postgres")]
     [InlineData("neo4j")]
     [InlineData("janus")]
+    [InlineData("sqlite")]
     public async Task Search_RejectsSourceRevisionChangesInsteadOfMixingEvidenceAsync(string provider)
     {
         var (store, root, detail) = await SeedAsync(provider);

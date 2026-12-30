@@ -12,11 +12,7 @@ public sealed class JanusGraphStoreTests(GraphRagApplicationFixture fixture)
     [Fact]
     public async Task JanusGraphStore_UpsertsNodesAndRelationshipsAsync()
     {
-        var store = _fixture.Services.GetKeyedService<IGraphStore>("janus");
-        if (store is null)
-        {
-            return;
-        }
+        var store = _fixture.Services.GetRequiredKeyedService<IGraphStore>("janus");
         await store.InitializeAsync();
 
         var aliceId = $"janus-alice-{Guid.NewGuid():N}";
@@ -40,11 +36,7 @@ public sealed class JanusGraphStoreTests(GraphRagApplicationFixture fixture)
     [Fact]
     public async Task JanusGraphStore_ReturnsNodesAsync()
     {
-        var store = _fixture.Services.GetKeyedService<IGraphStore>("janus");
-        if (store is null)
-        {
-            return;
-        }
+        var store = _fixture.Services.GetRequiredKeyedService<IGraphStore>("janus");
         await store.InitializeAsync();
 
         var id = $"janus-node-{Guid.NewGuid():N}";
@@ -62,11 +54,7 @@ public sealed class JanusGraphStoreTests(GraphRagApplicationFixture fixture)
     [Fact]
     public async Task JanusGraphStore_ReturnsRelationshipsAsync()
     {
-        var store = _fixture.Services.GetKeyedService<IGraphStore>("janus");
-        if (store is null)
-        {
-            return;
-        }
+        var store = _fixture.Services.GetRequiredKeyedService<IGraphStore>("janus");
         await store.InitializeAsync();
 
         var src = $"janus-src-{Guid.NewGuid():N}";

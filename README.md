@@ -1,6 +1,7 @@
 # GraphRAG for .NET
 
 [![NuGet](https://img.shields.io/nuget/v/ManagedCode.GraphRag.svg)](https://www.nuget.org/packages/ManagedCode.GraphRag/)
+[![NuGet SQLite](https://img.shields.io/nuget/v/ManagedCode.GraphRag.Sqlite.svg?label=SQLite)](https://www.nuget.org/packages/ManagedCode.GraphRag.Sqlite/)
 [![NuGet Neo4j](https://img.shields.io/nuget/v/ManagedCode.GraphRag.Neo4j.svg?label=Neo4j)](https://www.nuget.org/packages/ManagedCode.GraphRag.Neo4j/)
 [![NuGet Postgres](https://img.shields.io/nuget/v/ManagedCode.GraphRag.Postgres.svg?label=Postgres)](https://www.nuget.org/packages/ManagedCode.GraphRag.Postgres/)
 [![NuGet CosmosDb](https://img.shields.io/nuget/v/ManagedCode.GraphRag.CosmosDb.svg?label=CosmosDb)](https://www.nuget.org/packages/ManagedCode.GraphRag.CosmosDb/)
@@ -34,6 +35,7 @@ graphrag/
 ├── src/
 │   ├── ManagedCode.GraphRag               # Core pipeline orchestration & abstractions
 │   ├── ManagedCode.GraphRag.CosmosDb      # Azure Cosmos DB graph adapter
+│   ├── ManagedCode.GraphRag.JanusGraph    # JanusGraph adapter
 │   ├── ManagedCode.GraphRag.Sqlite        # Local file-backed graph
 │   ├── ManagedCode.GraphRag.Neo4j         # Neo4j adapter & Bolt integration
 │   └── ManagedCode.GraphRag.Postgres      # Apache AGE/PostgreSQL graph adapter
@@ -61,7 +63,7 @@ graphrag/
 
 1. **Clone & initialise submodules**
    ```bash
-   git clone https://github.com/<your-org>/graphrag.git
+   git clone https://github.com/managedcode/graphrag.git
    cd graphrag
    git submodule update --init --recursive
    ```
@@ -82,7 +84,7 @@ graphrag/
    ```bash
    dotnet test GraphRag.slnx --logger "console;verbosity=minimal"
    ```
-   This command restores packages, launches Neo4j and Apache AGE/PostgreSQL containers via Testcontainers, runs unit + integration tests, and tears everything down automatically.
+   Testcontainers starts Neo4j, JanusGraph and Apache AGE/PostgreSQL. SQLite uses a temporary database file. The two target frameworks run in sequence so only one set of databases runs at a time. The fixture cleans up all four stores after each framework run. No Aspire AppHost or separately managed databases are required.
 
 5. **Target a specific scenario (optional)**
    ```bash
@@ -231,19 +233,19 @@ If the graph is sparse, the pipeline falls back to connected components to ensur
 
 ## Integration Testing Strategy
 
-- **Real services only.** All graph operations run against containerised Neo4j and Apache AGE/PostgreSQL instances provisioned by Testcontainers.
+- **Real services only.** The default provider matrix covers SQLite files and three Testcontainers modules using `neo4j:5.23.0-community`, `janusgraph/janusgraph:1.0.0` and `apache/age:latest`. PostgreSQL creates the configured database on startup. The adapter installs and loads AGE.
 - **Bounded readiness.** PostgreSQL/AGE, Neo4j and JanusGraph use their native Testcontainers readiness strategies with a one-minute timeout for each container. The fixture does not raise process-wide wait limits. Diagnose a failed startup instead of extending its deadline.
-- **Cosmos tests opt-in.** The Cosmos DB emulator only starts when `GRAPH_RAG_ENABLE_COSMOS=true`; otherwise the keyed Cosmos services are skipped so CI runs faster.
+- **Cosmos tests opt-in.** Set `GRAPH_RAG_ENABLE_COSMOS=true` to add the emulator to the matrix. By default the Cosmos-only round trip is reported as skipped.
 - **Deterministic heuristics.** `StubEmbeddingGenerator` guarantees stable embeddings so semantic-dedup and token-budget assertions remain reliable.
-- **Cross-store validation.** Shared integration fixtures verify that workflows succeed against each adapter (Cosmos tests activate when the emulator connection string is present).
+- **Cross-store validation.** Each enabled provider must resolve through keyed DI. Shared tests exercise CRUD, Unicode round trips, paging, bulk writes and concurrency. The DRIFT suite also checks retrieval and citation behavior on SQLite.
 - **Prompt precedence.** Tests validate that manual prompt overrides win over auto-tuned variants while still cascading correctly to the default templates.
 - **Telemetry coverage.** Runtime tests assert pipeline callbacks and execution statistics so custom instrumentation keeps working.
 
-To run just the container-backed suite:
+To run the shared graph store scenarios:
 
 ```bash
 dotnet test tests/ManagedCode.GraphRag.Tests/ManagedCode.GraphRag.Tests.csproj \
-    --filter "Category=Integration" \
+    --filter "FullyQualifiedName~Integration.GraphStore" \
     --logger "console;verbosity=normal"
 ```
 
@@ -251,7 +253,7 @@ dotnet test tests/ManagedCode.GraphRag.Tests/ManagedCode.GraphRag.Tests.csproj \
 
 ## Graph Store Configuration
 
-GraphRAG ships with adapters for Apache AGE/PostgreSQL, Neo4j, and Azure Cosmos DB. Every adapter registers keyed services so you can address a specific store via `GetRequiredKeyedService<IGraphStore>("postgres")`, while the first registered store automatically becomes the unkeyed default (`GetRequiredService<IGraphStore>()`). This mirrors EF Core’s “one default context” pattern and removes any extra `MakeDefault` toggles.
+GraphRAG ships with adapters for SQLite, Apache AGE/PostgreSQL, JanusGraph, Neo4j and Azure Cosmos DB. Every adapter registers keyed services so you can address a specific store via `GetRequiredKeyedService<IGraphStore>("postgres")`, while the first registered store automatically becomes the unkeyed default (`GetRequiredService<IGraphStore>()`). This mirrors EF Core’s “one default context” pattern and removes any extra `MakeDefault` toggles.
 
 ### Apache AGE / PostgreSQL Setup
 

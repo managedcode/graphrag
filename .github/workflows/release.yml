@@ -33,7 +33,7 @@ jobs:
       id: version
       run: |
         VERSION=$(grep -oPm1 "(?<=<Version>)[^<]+" Directory.Build.props)
-        echo "version=$VERSION" >> $GITHUB_OUTPUT
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
         echo "Version from Directory.Build.props: $VERSION"
 
     - name: Restore dependencies
@@ -47,6 +47,18 @@ jobs:
 
     - name: Pack NuGet packages
       run: dotnet pack ${{ env.SOLUTION_FILE }} --configuration Release --no-build --output ./artifacts
+
+    - name: Verify package targets
+      env:
+        VERSION: ${{ steps.version.outputs.version }}
+      run: |
+        for project in src/ManagedCode.GraphRag*/*.csproj; do
+          name=$(basename "$project" .csproj)
+          package="./artifacts/$name.$VERSION.nupkg"
+          for target in net10.0 net11.0; do
+            unzip -Z1 "$package" | grep -Fx "lib/$target/$name.dll"
+          done
+        done
 
     - name: Upload artifacts
       uses: actions/upload-artifact@v4
@@ -82,42 +94,16 @@ jobs:
 
     - name: Publish to NuGet
       id: publish
-      continue-on-error: true
       env:
         NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
       run: |
-        set +e
-        OUTPUT=""
-        PUBLISHED=false
-
         for package in ./artifacts/*.nupkg; do
-          echo "Publishing $package..."
-          RESULT=$(dotnet nuget push "$package" \
+          dotnet nuget push "$package" \
             --api-key "$NUGET_API_KEY" \
             --source https://api.nuget.org/v3/index.json \
-            --skip-duplicate 2>&1)
-          EXIT_CODE=$?
-          echo "$RESULT"
-          OUTPUT="$OUTPUT$RESULT"
-
-          if [ $EXIT_CODE -eq 0 ]; then
-            echo "Successfully published $package"
-            PUBLISHED=true
-          elif echo "$RESULT" | grep -q "already exists"; then
-            echo "Package already exists, skipping..."
-          else
-            echo "Failed to publish $package"
-            exit 1
-          fi
+            --skip-duplicate
         done
-
-        if [ "$PUBLISHED" = true ] || echo "$OUTPUT" | grep -q "Your package was pushed"; then
-          echo "published=true" >> $GITHUB_OUTPUT
-          echo "At least one package was successfully published"
-        else
-          echo "published=false" >> $GITHUB_OUTPUT
-          echo "No new packages were published (all already exist)"
-        fi
+        echo "published=true" >> "$GITHUB_OUTPUT"
 
   create-release:
     name: Create GitHub Release and Tag
@@ -149,12 +135,12 @@ jobs:
 
         if git rev-parse "$TAG" >/dev/null 2>&1; then
           echo "Tag $TAG already exists"
-          echo "tag_exists=true" >> $GITHUB_OUTPUT
+          echo "tag_exists=true" >> "$GITHUB_OUTPUT"
         else
           echo "Creating tag $TAG"
           git tag -a "$TAG" -m "Release $VERSION"
           git push origin "$TAG"
-          echo "tag_exists=false" >> $GITHUB_OUTPUT
+          echo "tag_exists=false" >> "$GITHUB_OUTPUT"
         fi
 
     - name: Get previous tag
@@ -165,7 +151,7 @@ jobs:
         if [ "$PREVIOUS_TAG" = "$CURRENT_TAG" ] || [ -z "$PREVIOUS_TAG" ]; then
           PREVIOUS_TAG=$(git tag --sort=-version:refname | grep -v "^$CURRENT_TAG$" | head -n1 || echo "")
         fi
-        echo "previous_tag=$PREVIOUS_TAG" >> $GITHUB_OUTPUT
+        echo "previous_tag=$PREVIOUS_TAG" >> "$GITHUB_OUTPUT"
         echo "Current tag: $CURRENT_TAG"
         echo "Previous tag: $PREVIOUS_TAG"
 
@@ -173,53 +159,28 @@ jobs:
       id: release_notes
       run: |
         VERSION="${{ needs.publish-nuget.outputs.version }}"
-        CURRENT_TAG="v$VERSION"
         PREVIOUS_TAG="${{ steps.prev_tag.outputs.previous_tag }}"
-
-        echo "# Release $VERSION" > release_notes.md
-        echo "" >> release_notes.md
-        echo "Released on $(date +'%Y-%m-%d')" >> release_notes.md
-        echo "" >> release_notes.md
-
-        if [ -n "$PREVIOUS_TAG" ]; then
-          echo "## 📋 Changes since $PREVIOUS_TAG" >> release_notes.md
-          echo "" >> release_notes.md
-
-          echo "### ✨ Features" >> release_notes.md
-          git log --pretty=format:"- %s (%h)" $PREVIOUS_TAG..HEAD --grep="^feat" --grep="^feature" >> release_notes.md || true
-          echo "" >> release_notes.md
-
-          echo "### 🐛 Bug Fixes" >> release_notes.md
-          git log --pretty=format:"- %s (%h)" $PREVIOUS_TAG..HEAD --grep="^fix" --grep="^bugfix" >> release_notes.md || true
-          echo "" >> release_notes.md
-
-          echo "### 📚 Documentation" >> release_notes.md
-          git log --pretty=format:"- %s (%h)" $PREVIOUS_TAG..HEAD --grep="^docs" --grep="^doc" >> release_notes.md || true
-          echo "" >> release_notes.md
-
-          echo "### 🔧 Other Changes" >> release_notes.md
-          git log --pretty=format:"- %s (%h)" $PREVIOUS_TAG..HEAD --invert-grep --grep="^feat" --grep="^feature" --grep="^fix" --grep="^bugfix" --grep="^docs" --grep="^doc" >> release_notes.md || true
-          echo "" >> release_notes.md
-        else
-          echo "## 🎉 Initial Release" >> release_notes.md
-          echo "" >> release_notes.md
-          echo "### Recent Changes" >> release_notes.md
-          git log --pretty=format:"- %s (%h)" --max-count=20 >> release_notes.md
-          echo "" >> release_notes.md
-        fi
-
-        echo "" >> release_notes.md
-        echo "## 📦 NuGet Packages" >> release_notes.md
-        echo "" >> release_notes.md
-        for package in ./artifacts/*.nupkg; do
-          PACKAGE_NAME=$(basename "$package" .nupkg)
-          BASE_NAME=$(echo "$PACKAGE_NAME" | sed "s/\.$VERSION//")
-          echo "- [$BASE_NAME v$VERSION](https://www.nuget.org/packages/$BASE_NAME/$VERSION)" >> release_notes.md
-        done
-
-        echo "" >> release_notes.md
-        echo "---" >> release_notes.md
-        echo "*This release was automatically created by GitHub Actions*" >> release_notes.md
+        {
+          echo "# Release $VERSION"
+          echo ""
+          echo "Released on $(date +'%Y-%m-%d')"
+          echo ""
+          if [ -n "$PREVIOUS_TAG" ]; then
+            echo "## Changes since $PREVIOUS_TAG"
+            echo ""
+            git log --pretty=tformat:"- %s (%h)" "$PREVIOUS_TAG..HEAD"
+          else
+            echo "## Recent changes"
+            git log --pretty=tformat:"- %s (%h)" --max-count=20
+          fi
+          echo ""
+          echo "## NuGet packages"
+          echo ""
+          for package in ./artifacts/*.nupkg; do
+            name=$(basename "$package" ".$VERSION.nupkg")
+            echo "- [$name v$VERSION](https://www.nuget.org/packages/$name/$VERSION)"
+          done
+        } > release_notes.md
 
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v2

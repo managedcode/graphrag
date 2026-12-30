@@ -62,6 +62,33 @@ public sealed class SqliteGraphStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task FailedReplacementKeepsGraphAndHostRevisionTogetherAsync()
+    {
+        var store = await SeedAsync();
+        await store.UpsertRelationshipAsync("a", "b", "original", _empty);
+        using var db = SqliteGraphStore.OpenConnection(PathName);
+        using var revision = db.CreateCommand();
+        revision.CommandText = "CREATE TABLE revision (id INTEGER); INSERT INTO revision VALUES (1);";
+        revision.ExecuteNonQuery();
+
+        using (var tx = db.BeginTransaction())
+        {
+            revision.Transaction = tx;
+            revision.CommandText = "UPDATE revision SET id = 2";
+            revision.ExecuteNonQuery();
+            var error = Assert.Throws<SqliteException>(() => SqliteGraphStore.ReplaceGraph(tx,
+                [new("d", "Item", _empty)], [new("d", "missing", "new", _empty)]));
+            Assert.Equal(19, error.SqliteErrorCode);
+        }
+
+        revision.Transaction = null;
+        revision.CommandText = "SELECT id FROM revision";
+        Assert.Equal(1L, revision.ExecuteScalar());
+        Assert.Equal("original", (await Store.GetRelationshipsAsync().SingleAsync()).Type);
+        Assert.Equal(["a", "b", "c"], await Store.GetNodesAsync().Select(n => n.Id).ToArrayAsync());
+    }
+
+    [Fact]
     public async Task ParallelReadersSeeOnlyCommittedGraphsAsync()
     {
         var store = await SeedAsync();

@@ -14,11 +14,7 @@ public sealed class GraphStoreBulkMutationTests(GraphRagApplicationFixture fixtu
     [MemberData(nameof(Providers))]
     public async Task GraphStores_HandleBulkInsertionAndDeletionAsync(string providerKey, string label)
     {
-        var store = _fixture.Services.GetKeyedService<IGraphStore>(providerKey);
-        if (store is null)
-        {
-            return;
-        }
+        var store = _fixture.Services.GetRequiredKeyedService<IGraphStore>(providerKey);
 
         await store.InitializeAsync();
         var prefix = $"{providerKey}-bulk-{Guid.NewGuid():N}";

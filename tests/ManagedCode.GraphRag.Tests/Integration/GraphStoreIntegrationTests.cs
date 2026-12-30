@@ -14,10 +14,6 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
     public async Task GraphStores_UpdateExistingNodesAsync(string providerKey)
     {
         var store = GetStore(providerKey);
-        if (store is null)
-        {
-            return;
-        }
         await store.InitializeAsync();
 
         var label = GraphStoreTestProviders.GetLabel(providerKey);
@@ -37,10 +33,6 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
     public async Task GraphStores_RemovePropertiesWhenValueIsNullAsync(string providerKey)
     {
         var store = GetStore(providerKey);
-        if (store is null)
-        {
-            return;
-        }
         await store.InitializeAsync();
 
         var label = GraphStoreTestProviders.GetLabel(providerKey);
@@ -60,10 +52,6 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
     public async Task GraphStores_HandleBidirectionalRelationshipsAsync(string providerKey)
     {
         var store = GetStore(providerKey);
-        if (store is null)
-        {
-            return;
-        }
         await store.InitializeAsync();
 
         var label = GraphStoreTestProviders.GetLabel(providerKey);
@@ -92,10 +80,6 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
     public async Task GraphStores_CanCreateAndRetrieveNodesAsync(string providerKey)
     {
         var store = GetStore(providerKey);
-        if (store is null)
-        {
-            return;
-        }
         await store.InitializeAsync();
 
         var label = GraphStoreTestProviders.GetLabel(providerKey);
@@ -118,10 +102,6 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
     public async Task GraphStores_CanCreateAndRetrieveRelationshipsAsync(string providerKey)
     {
         var store = GetStore(providerKey);
-        if (store is null)
-        {
-            return;
-        }
         await store.InitializeAsync();
 
         var label = GraphStoreTestProviders.GetLabel(providerKey);
@@ -150,10 +130,6 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
     public async Task GraphStores_CanUpsertInBatchAsync(string providerKey)
     {
         var store = GetStore(providerKey);
-        if (store is null)
-        {
-            return;
-        }
         await store.InitializeAsync();
         var label = GraphStoreTestProviders.GetLabel(providerKey);
 
@@ -185,10 +161,6 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
     public async Task GraphStores_CanDeleteRelationshipsByRewritingAsync(string providerKey)
     {
         var store = GetStore(providerKey);
-        if (store is null)
-        {
-            return;
-        }
         await store.InitializeAsync();
 
         var label = GraphStoreTestProviders.GetLabel(providerKey);
@@ -213,10 +185,6 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
     public async Task GraphStores_HandlePaginationAsync(string providerKey)
     {
         var graphStore = GetStore(providerKey);
-        if (graphStore is null)
-        {
-            return;
-        }
         await graphStore.InitializeAsync();
 
         var label = GraphStoreTestProviders.GetLabel(providerKey);
@@ -248,26 +216,19 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
 
     [Theory]
     [MemberData(nameof(GraphProviders))]
-    public async Task PostgresGraphStore_PersistsStringPropertiesWithAgtypeParametersAsync(string providerKey)
+    public async Task GraphStores_PersistEscapedStringPropertiesAsync(string providerKey)
     {
-        if (!string.Equals(providerKey, "postgres", StringComparison.OrdinalIgnoreCase))
-        {
-            // Other providers do not use agtype parameters.
-            return;
-        }
-
         var store = GetStore(providerKey);
-        Assert.NotNull(store);
-        await store!.InitializeAsync();
+        await store.InitializeAsync();
 
         var label = GraphStoreTestProviders.GetLabel(providerKey);
-        var nodeId = $"{providerKey}-agtype-{Guid.NewGuid():N}";
-        var payload = "line1\nline2 \"quoted\" \\ backslash and {braces}";
+        var nodeId = $"{providerKey}-text-{Guid.NewGuid():N}";
+        var payload = "Київ · line1\nline2 \"quoted\" \\ backslash and {braces}";
 
         await store.UpsertNodeAsync(nodeId, label, new Dictionary<string, object?>
         {
             ["content"] = payload,
-            ["note"] = "ensure-agtype-parameter"
+            ["note"] = "preserve text"
         });
 
         var stored = await FindNodeAsync(store, nodeId);
@@ -275,15 +236,11 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
         Assert.Equal(payload, stored!.Properties["content"]?.ToString());
     }
 
-    [Fact]
+    [CosmosFact]
     [Trait("Category", "Cosmos")]
     public async Task CosmosGraphStore_RoundTrips_WhenEmulatorAvailableAsync()
     {
-        var cosmosStore = fixture.Services.GetKeyedService<IGraphStore>("cosmos");
-        if (cosmosStore is null)
-        {
-            return;
-        }
+        var cosmosStore = fixture.Services.GetRequiredKeyedService<IGraphStore>("cosmos");
 
         const string label = "Document";
         var sourceId = $"cosmos-src-{Guid.NewGuid():N}";
@@ -331,8 +288,8 @@ public sealed class GraphStoreIntegrationTests(GraphRagApplicationFixture fixtur
         return list;
     }
 
-    private IGraphStore? GetStore(string providerKey) =>
-        fixture.Services.GetKeyedService<IGraphStore>(providerKey);
+    private IGraphStore GetStore(string providerKey) =>
+        fixture.Services.GetRequiredKeyedService<IGraphStore>(providerKey);
 
     private static async Task<GraphNode?> FindNodeAsync(IGraphStore store, string nodeId, CancellationToken cancellationToken = default)
     {

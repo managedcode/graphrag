@@ -14,11 +14,7 @@ public sealed class GraphStoreConcurrencyTests(GraphRagApplicationFixture fixtur
     [MemberData(nameof(Providers))]
     public async Task GraphStores_HandleParallelClientsAsync(string providerKey, string label)
     {
-        var store = fixture.Services.GetKeyedService<IGraphStore>(providerKey);
-        if (store is null)
-        {
-            return;
-        }
+        var store = fixture.Services.GetRequiredKeyedService<IGraphStore>(providerKey);
 
         await store.InitializeAsync();
         var prefix = $"{providerKey}-concurrency-{Guid.NewGuid():N}";
@@ -29,11 +25,7 @@ public sealed class GraphStoreConcurrencyTests(GraphRagApplicationFixture fixtur
         var tasks = Enumerable.Range(0, ParallelClients).Select(index => Task.Run(async () =>
         {
             await using var scope = scopeFactory.CreateAsyncScope();
-            var scopedStore = scope.ServiceProvider.GetKeyedService<IGraphStore>(providerKey);
-            if (scopedStore is null)
-            {
-                return;
-            }
+            var scopedStore = scope.ServiceProvider.GetRequiredKeyedService<IGraphStore>(providerKey);
 
             var nodeId = $"{prefix}-node-{index:D4}";
             await scopedStore.UpsertNodeAsync(nodeId, label, new Dictionary<string, object?> { ["index"] = index, ["provider"] = providerKey });

@@ -11,11 +11,17 @@ internal static class GraphStoreTestProviders
         ("janus", "Person")
     };
 
+    internal static bool CosmosEnabled =>
+        string.Equals(Environment.GetEnvironmentVariable("GRAPH_RAG_ENABLE_COSMOS"), "true", StringComparison.OrdinalIgnoreCase);
+
+    private static IEnumerable<(string Key, string Label)> EnabledProviders =>
+        _providerMap.Where(provider => provider.Key != "cosmos" || CosmosEnabled);
+
     public static IEnumerable<object[]> ProviderKeys =>
-        _providerMap.Select(tuple => new object[] { tuple.Key });
+        EnabledProviders.Select(tuple => new object[] { tuple.Key });
 
     public static IEnumerable<object[]> ProviderKeysAndLabels =>
-        _providerMap.Select(tuple => new object[] { tuple.Key, tuple.Label });
+        EnabledProviders.Select(tuple => new object[] { tuple.Key, tuple.Label });
 
     public static string GetLabel(string providerKey)
     {
@@ -28,5 +34,16 @@ internal static class GraphStoreTestProviders
         }
 
         return "Entity";
+    }
+}
+
+internal sealed class CosmosFactAttribute : FactAttribute
+{
+    public CosmosFactAttribute()
+    {
+        if (!GraphStoreTestProviders.CosmosEnabled)
+        {
+            Skip = "Set GRAPH_RAG_ENABLE_COSMOS=true to run the Cosmos DB emulator.";
+        }
     }
 }

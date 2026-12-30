@@ -14,11 +14,7 @@ public sealed class GraphStoreStressTests(GraphRagApplicationFixture fixture)
     [MemberData(nameof(Providers))]
     public async Task GraphStores_HandleParallelMutationsAsync(string providerKey, string label)
     {
-        var graphStore = fixture.Services.GetKeyedService<IGraphStore>(providerKey);
-        if (graphStore is null)
-        {
-            return;
-        }
+        var graphStore = fixture.Services.GetRequiredKeyedService<IGraphStore>(providerKey);
 
         await graphStore.InitializeAsync();
         var rootId = $"{providerKey}-root-{Guid.NewGuid():N}";

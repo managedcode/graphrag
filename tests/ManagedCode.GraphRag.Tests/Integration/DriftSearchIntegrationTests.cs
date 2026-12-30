@@ -15,6 +15,7 @@ public sealed partial class DriftSearchIntegrationTests(GraphRagApplicationFixtu
     [InlineData("postgres")]
     [InlineData("neo4j")]
     [InlineData("janus")]
+    [InlineData("sqlite")]
     public async Task Search_FollowsStoredRelationshipsAndSynthesizesCitedEvidenceAsync(string provider)
     {
         await VerifyCitedEvidenceAsync(fixture.Services.GetRequiredKeyedService<IGraphStore>(provider),
@@ -50,6 +51,7 @@ public sealed partial class DriftSearchIntegrationTests(GraphRagApplicationFixtu
     [InlineData("postgres")]
     [InlineData("neo4j")]
     [InlineData("janus")]
+    [InlineData("sqlite")]
     public async Task Search_StopsAtWorkBudgetAndReportsIncompleteCoverageAsync(string provider)
     {
         var (store, root, _) = await SeedAsync(provider);
@@ -73,6 +75,7 @@ public sealed partial class DriftSearchIntegrationTests(GraphRagApplicationFixtu
     [InlineData("postgres")]
     [InlineData("neo4j")]
     [InlineData("janus")]
+    [InlineData("sqlite")]
     public async Task Search_RejectsInventedCitationsWithoutChangingGraphAsync(string provider)
     {
         var (store, root, detail) = await SeedAsync(provider);
@@ -98,6 +101,7 @@ public sealed partial class DriftSearchIntegrationTests(GraphRagApplicationFixtu
     [InlineData("postgres")]
     [InlineData("neo4j")]
     [InlineData("janus")]
+    [InlineData("sqlite")]
     public async Task Search_CancellationLeavesStoredGraphAvailableAsync(string provider)
     {
         var (store, root, detail) = await SeedAsync(provider);

@@ -36,10 +36,6 @@ public sealed class GraphRagApplicationFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        Uri? boltEndpoint = null;
-        string? postgresConnection = null;
-        string? cosmosConnectionString = null;
-
         var pullPolicy = Environment.GetEnvironmentVariable("GRAPH_RAG_OFFLINE") == "1"
             ? PullPolicy.Never
             : PullPolicy.Missing;
@@ -47,7 +43,6 @@ public sealed class GraphRagApplicationFixture : IAsyncLifetime
         _neo4jContainer = new Neo4jBuilder("neo4j:5.23.0-community")
             .WithImagePullPolicy(pullPolicy)
             .WithEnvironment("NEO4J_ACCEPT_LICENSE_AGREEMENT", "yes")
-            .WithEnvironment("NEO4J_PLUGINS", "[\"apoc\"]")
             .WithEnvironment("NEO4J_dbms_default__listen__address", "0.0.0.0")
             .WithEnvironment("NEO4J_dbms_default__advertised__address", "localhost")
             .WithEnvironment("NEO4J_AUTH", $"neo4j/{Neo4jPassword}")
@@ -68,7 +63,7 @@ public sealed class GraphRagApplicationFixture : IAsyncLifetime
             .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(8182, options => options.WithTimeout(_containerReadinessTimeout)))
             .Build();
 
-        if (IsCosmosSupported())
+        if (GraphStoreTestProviders.CosmosEnabled)
         {
             _cosmosContainer = new CosmosDbBuilder("mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-preview")
                 .WithImagePullPolicy(pullPolicy)
@@ -88,11 +83,8 @@ public sealed class GraphRagApplicationFixture : IAsyncLifetime
         }
 
         await Task.WhenAll(startTasks).ConfigureAwait(false);
-        await EnsurePostgresDatabaseAsync().ConfigureAwait(false);
 
-        boltEndpoint = new Uri(_neo4jContainer.GetConnectionString(), UriKind.Absolute);
-        postgresConnection = _postgresContainer.GetConnectionString();
-        cosmosConnectionString = _cosmosContainer?.GetConnectionString();
+        var cosmosConnectionString = _cosmosContainer?.GetConnectionString();
 
         var janusHost = _janusContainer.Hostname;
         var janusPort = _janusContainer.GetMappedPublicPort(8182);
@@ -106,21 +98,18 @@ public sealed class GraphRagApplicationFixture : IAsyncLifetime
 
         services.AddGraphRag();
 
-        if (boltEndpoint is not null && postgresConnection is not null)
+        services.AddNeo4jGraphStore("neo4j", options =>
         {
-            services.AddNeo4jGraphStore("neo4j", options =>
-            {
-                options.Uri = boltEndpoint.ToString();
-                options.Username = "neo4j";
-                options.Password = Neo4jPassword;
-            });
+            options.Uri = _neo4jContainer.GetConnectionString();
+            options.Username = "neo4j";
+            options.Password = Neo4jPassword;
+        });
 
-            services.AddPostgresGraphStore("postgres", options =>
-            {
-                options.ConnectionString = ConfigurePostgresConnection(postgresConnection!);
-                options.GraphName = "graphrag";
-            });
-        }
+        services.AddPostgresGraphStore("postgres", options =>
+        {
+            options.ConnectionString = ConfigurePostgresConnection(PostgresConnectionString);
+            options.GraphName = "graphrag";
+        });
 
         if (cosmosConnectionString is not null)
         {
@@ -157,45 +146,6 @@ public sealed class GraphRagApplicationFixture : IAsyncLifetime
         return builder.ConnectionString;
     }
 
-    private async Task EnsurePostgresDatabaseAsync()
-    {
-        if (_postgresContainer is null)
-        {
-            return;
-        }
-
-        var builder = new NpgsqlConnectionStringBuilder(_postgresContainer.GetConnectionString())
-        {
-            Database = "postgres"
-        };
-
-        await using var connection = new NpgsqlConnection(builder.ConnectionString);
-        await connection.OpenAsync().ConfigureAwait(false);
-
-        await using (var setLibraries = connection.CreateCommand())
-        {
-            setLibraries.CommandText = "ALTER SYSTEM SET shared_preload_libraries = 'age';";
-            await setLibraries.ExecuteNonQueryAsync().ConfigureAwait(false);
-        }
-
-        await using (var reload = connection.CreateCommand())
-        {
-            reload.CommandText = "SELECT pg_reload_conf();";
-            await reload.ExecuteNonQueryAsync().ConfigureAwait(false);
-        }
-
-        await using var createDatabase = connection.CreateCommand();
-        createDatabase.CommandText = $"CREATE DATABASE \"{PostgresDatabase}\"";
-        try
-        {
-            await createDatabase.ExecuteNonQueryAsync().ConfigureAwait(false);
-        }
-        catch (PostgresException ex) when (ex.SqlState == "42P04")
-        {
-            // database already exists
-        }
-    }
-
     public async Task DisposeAsync()
     {
         if (_scope is AsyncServiceScope scope)
@@ -230,11 +180,5 @@ public sealed class GraphRagApplicationFixture : IAsyncLifetime
         {
             await _janusContainer.DisposeAsync().ConfigureAwait(false);
         }
-    }
-
-    private static bool IsCosmosSupported()
-    {
-        var flag = Environment.GetEnvironmentVariable("GRAPH_RAG_ENABLE_COSMOS");
-        return string.Equals(flag, "true", StringComparison.OrdinalIgnoreCase);
     }
 }
